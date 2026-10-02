@@ -1,33 +1,73 @@
-import { Router, Request, Response } from 'express';
+import { Router, Response } from 'express';
+import { z } from 'zod';
 import { uploadDocument } from '../middleware/upload.js';
-import { optionalAuth } from '../middleware/auth.js';
-import { generateChatResponse, analyzeDocumentWithGemini } from '../services/gemini.js';
+import { requireAuth, optionalAuth, AuthenticatedRequest } from '../middleware/auth.js';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { validateBody } from '../middleware/validation.js';
+import { generateChatResponse, streamChatResponse, analyzeDocumentWithGemini } from '../services/gemini.js';
 import { config } from '../config/env.js';
-import pdfParse from 'pdf-parse';
 import mammoth from 'mammoth';
+
+async function parsePdf(buffer: Buffer): Promise<string> {
+  try {
+    const pdfModule: any = await import('pdf-parse');
+    const parseFn = pdfModule.default || pdfModule;
+    if (typeof parseFn === 'function') {
+      const data = await parseFn(buffer);
+      return data.text || '';
+    }
+  } catch (err) {
+    console.warn('[PDF Parse Warning]:', err);
+  }
+  return buffer.toString('utf-8');
+}
 
 const router = Router();
 
-/**
- * AI Chatbot endpoint with conversation history
- */
-router.post('/chat', optionalAuth, async (req: Request, res: Response) => {
-  try {
-    const { messages, systemInstruction, temperature, model } = req.body;
+// Zod validation schemas
+const chatMessageSchema = z.object({
+  role: z.enum(['user', 'model', 'system', 'assistant']),
+  content: z.string().min(1, 'Message content cannot be empty'),
+});
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
-      res.status(400).json({
-        success: false,
-        error: 'Invalid request: "messages" array is required and must not be empty.',
-      });
-      return;
-    }
+const chatRequestSchema = z.object({
+  messages: z.array(chatMessageSchema).min(1, 'At least one message is required'),
+  systemInstruction: z.string().optional(),
+  temperature: z.number().min(0).max(2).optional(),
+  model: z.string().optional(),
+  language: z.string().optional(),
+});
+
+const analyzeDocBodySchema = z.object({
+  text: z.string().optional(),
+  fileName: z.string().optional(),
+  analysisType: z.enum(['summary', 'qa', 'deep']).optional().default('deep'),
+  question: z.string().optional(),
+  storagePath: z.string().optional(),
+});
+
+const analyzePostSchema = z.object({
+  text: z.string().optional(),
+  mediaBase64: z.string().nullable().optional(),
+  mimeType: z.string().optional().default('image/jpeg'),
+});
+
+/**
+ * Standard AI Chatbot endpoint
+ */
+router.post(
+  '/chat',
+  requireAuth,
+  validateBody(chatRequestSchema),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const { messages, systemInstruction, temperature, model, language } = req.body;
 
     const reply = await generateChatResponse({
       messages,
       systemInstruction,
       temperature,
       model,
+      language,
     });
 
     res.json({
@@ -39,103 +79,281 @@ router.post('/chat', optionalAuth, async (req: Request, res: Response) => {
       model: model || config.gemini.model,
       timestamp: new Date().toISOString(),
     });
-  } catch (err: any) {
-    console.error('[AI Chat Error]:', err);
-    res.status(500).json({
-      success: false,
-      error: err.message || 'Failed to generate AI response. Check GEMINI_API_KEY.',
-    });
-  }
-});
+  })
+);
+
+/**
+ * Streaming Chatbot endpoint via Server-Sent Events (SSE)
+ */
+router.post(
+  '/chat/stream',
+  requireAuth,
+  validateBody(chatRequestSchema),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const { messages, systemInstruction, temperature, model, language } = req.body;
+
+    // Configure headers for SSE
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no'); // Disable proxy buffering
+    res.flushHeaders?.();
+
+    try {
+      const stream = streamChatResponse({
+        messages,
+        systemInstruction,
+        temperature,
+        model,
+        language,
+      });
+
+      for await (const chunk of stream) {
+        res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`);
+      }
+
+      res.write(`data: [DONE]\n\n`);
+      res.end();
+    } catch (err: any) {
+      console.error('[AI Stream Error]:', err);
+      res.write(`data: ${JSON.stringify({ error: err.message || 'Stream generation failed' })}\n\n`);
+      res.write(`data: [DONE]\n\n`);
+      res.end();
+    }
+  })
+);
 
 /**
  * Document Analysis endpoint
- * Accepts either:
- * 1. Multipart file upload via form-data (field: 'document')
- * 2. JSON body with { text, fileName, analysisType, question }
  */
 router.post(
   '/analyze-doc',
+  requireAuth,
   uploadDocument.single('document'),
-  async (req: Request, res: Response) => {
-    try {
-      let documentText = '';
-      let documentName = req.body.fileName || 'document.txt';
-      const analysisType = (req.body.analysisType as 'summary' | 'qa' | 'deep') || 'deep';
-      const question = req.body.question;
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    let documentText = '';
+    let documentName = req.body.fileName || 'document.txt';
+    const analysisType = (req.body.analysisType as 'summary' | 'qa' | 'deep') || 'deep';
+    const question = req.body.question;
 
-      // Case 1: File uploaded via multer
-      if (req.file) {
-        documentName = req.file.originalname;
-        const mime = req.file.mimetype;
-        const buffer = req.file.buffer;
+    // Case 1: Direct file upload via Multer buffer
+    if (req.file) {
+      documentName = req.file.originalname;
+      const mime = req.file.mimetype;
+      const buffer = req.file.buffer;
 
-        if (mime === 'application/pdf' || documentName.endsWith('.pdf')) {
-          const pdfData = await pdfParse(buffer);
-          documentText = pdfData.text;
-        } else if (
-          mime.includes('wordprocessingml') ||
-          mime.includes('msword') ||
-          documentName.endsWith('.docx')
-        ) {
-          const result = await mammoth.extractRawText({ buffer });
-          documentText = result.value;
-        } else {
-          // Plain text / Markdown / CSV / JSON
-          documentText = buffer.toString('utf-8');
-        }
-      } 
-      // Case 2: Raw text passed in body
-      else if (req.body.text) {
-        documentText = String(req.body.text);
+      if (mime === 'application/pdf' || documentName.endsWith('.pdf')) {
+        documentText = await parsePdf(buffer);
+      } else if (
+        mime.includes('wordprocessingml') ||
+        mime.includes('msword') ||
+        documentName.endsWith('.docx')
+      ) {
+        const result = await mammoth.extractRawText({ buffer });
+        documentText = result.value;
       } else {
-        res.status(400).json({
-          success: false,
-          error: 'No document provided. Please upload a file in the "document" field or pass "text" in JSON body.',
-        });
-        return;
+        documentText = buffer.toString('utf-8');
       }
-
-      if (!documentText.trim()) {
-        res.status(400).json({
-          success: false,
-          error: 'The extracted document text is empty or could not be read.',
-        });
-        return;
-      }
-
-      const analysis = await analyzeDocumentWithGemini(
-        documentText,
-        documentName,
-        analysisType,
-        question
-      );
-
-      res.json({
-        success: true,
-        document: {
-          name: documentName,
-          characterCount: documentText.length,
-          wordCount: documentText.split(/\s+/).filter(Boolean).length,
-          preview: documentText.slice(0, 300) + (documentText.length > 300 ? '...' : ''),
-        },
-        analysis,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (err: any) {
-      console.error('[Document Analysis Error]:', err);
-      res.status(500).json({
-        success: false,
-        error: err.message || 'Failed to analyze document with Gemini.',
-      });
     }
-  }
+    // Case 2: Supabase Storage path provided
+    else if (req.body.storagePath && req.supabase) {
+      const { data, error } = await req.supabase.storage
+        .from('uploads')
+        .download(req.body.storagePath);
+
+      if (error || !data) {
+        res.status(400).json({
+          error: `Could not retrieve file from storage: ${error?.message || 'File not found'}`,
+          code: 'STORAGE_FILE_NOT_FOUND',
+        });
+        return;
+      }
+
+      const arrayBuffer = await data.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      if (documentName.endsWith('.pdf')) {
+        documentText = await parsePdf(buffer);
+      } else if (documentName.endsWith('.docx')) {
+        const result = await mammoth.extractRawText({ buffer });
+        documentText = result.value;
+      } else {
+        documentText = buffer.toString('utf-8');
+      }
+    }
+    // Case 3: Raw text passed in body
+    else if (req.body.text) {
+      documentText = String(req.body.text);
+    } else {
+      res.status(400).json({
+        error: 'No document provided. Please upload a file, pass storagePath, or supply text.',
+        code: 'MISSING_DOCUMENT',
+      });
+      return;
+    }
+
+    if (!documentText.trim()) {
+      res.status(400).json({
+        error: 'The extracted document text is empty or could not be read.',
+        code: 'EMPTY_DOCUMENT_TEXT',
+      });
+      return;
+    }
+
+    const analysis = await analyzeDocumentWithGemini(
+      documentText,
+      documentName,
+      analysisType,
+      question
+    );
+
+    // If user is authenticated and Supabase is configured, record document
+    if (req.supabase && req.user) {
+      try {
+        await req.supabase.from('documents').insert({
+          user_id: req.user.id,
+          file_name: documentName,
+          file_size: documentText.length,
+          mime_type: req.file?.mimetype || 'text/plain',
+          summary: analysis.summary,
+          extracted_text: documentText.slice(0, 10000),
+          analysis,
+        });
+      } catch (dbErr) {
+        console.warn('[Doc DB Record Warning]:', dbErr);
+      }
+    }
+
+    res.json({
+      success: true,
+      document: {
+        name: documentName,
+        characterCount: documentText.length,
+        wordCount: documentText.split(/\s+/).filter(Boolean).length,
+        preview: documentText.slice(0, 300) + (documentText.length > 300 ? '...' : ''),
+      },
+      analysis,
+      timestamp: new Date().toISOString(),
+    });
+  })
 );
+
+/**
+ * AI Community Signal / Post Structuring endpoint
+ */
+router.post(
+  '/analyze-post',
+  optionalAuth,
+  validateBody(analyzePostSchema),
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const { text = '', mediaBase64 = null, mimeType = 'image/jpeg' } = req.body;
+
+    if (!text && !mediaBase64) {
+      res.status(400).json({
+        error: 'Text or media content is required for post analysis',
+        code: 'MISSING_POST_CONTENT',
+      });
+      return;
+    }
+
+    try {
+      const { GoogleGenAI } = await import('@google/genai');
+      const apiKey = config.gemini.apiKey;
+      const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+
+      if (!ai) {
+        res.json({
+          success: true,
+          data: fallbackPostAnalysis(text),
+        });
+        return;
+      }
+
+      const prompt = `You are Techtonix AI, an intelligent community information analyzer.
+Analyze the following natural language user input or media and extract structured fields for a local community board post.
+
+User Input:
+"${text}"
+
+Rules for Extraction:
+1. Category must be one of: "emergency", "lost", "announcement", "internship", "scholarship", "event", "local_issue", "other".
+2. Urgency must be one of: "low", "medium", "high", "critical".
+3. Suggested expiry hours: Emergency -> 24, Lost -> 168 (7d), Event -> estimated event end (48), Internship -> 336 (14d), Other -> 168 (7d).
+4. Title must be concise (max 8 words).
+5. Extract tags as array of strings.
+
+Return ONLY valid JSON with this schema:
+{
+  "title": "string",
+  "category": "emergency|lost|announcement|internship|scholarship|event|local_issue|other",
+  "summary": "string",
+  "location": "string or null",
+  "urgency": "low|medium|high|critical",
+  "tags": ["string"],
+  "suggested_expiry_hours": 24
+}`;
+
+      const contents: any[] = [];
+      if (mediaBase64) {
+        contents.push({
+          inlineData: {
+            data: mediaBase64,
+            mimeType,
+          },
+        });
+      }
+      contents.push(prompt);
+
+      const response = await ai.models.generateContent({
+        model: config.gemini.model || 'gemini-2.0-flash',
+        contents,
+        config: {
+          responseMimeType: 'application/json',
+        },
+      });
+
+      const parsed = JSON.parse(response.text || '{}');
+      res.json({ success: true, data: parsed });
+    } catch (err: any) {
+      console.warn('[Gemini Analyze Post Warning]:', err.message);
+      res.json({ success: true, data: fallbackPostAnalysis(text) });
+    }
+  })
+);
+
+function fallbackPostAnalysis(text: string) {
+  const lower = (text || '').toLowerCase();
+  let category = 'other';
+  let hours = 168;
+
+  if (lower.includes('lost') || lower.includes('found')) {
+    category = 'lost';
+    hours = 168;
+  } else if (lower.includes('intern') || lower.includes('job') || lower.includes('hiring')) {
+    category = 'internship';
+    hours = 336;
+  } else if (lower.includes('urgent') || lower.includes('emergency') || lower.includes('blood')) {
+    category = 'emergency';
+    hours = 24;
+  } else if (lower.includes('event') || lower.includes('workshop') || lower.includes('hackathon')) {
+    category = 'event';
+    hours = 48;
+  }
+
+  return {
+    title: text.length > 50 ? text.substring(0, 47) + '...' : text || 'Community Signal',
+    category,
+    summary: text || 'Community signal update',
+    location: 'Campus Main Area',
+    urgency: category === 'emergency' ? 'high' : 'medium',
+    tags: [category, 'community'],
+    suggested_expiry_hours: hours,
+  };
+}
 
 /**
  * List available Gemini models
  */
-router.get('/models', (_req: Request, res: Response) => {
+router.get('/models', (_req, res: Response) => {
   res.json({
     success: true,
     currentModel: config.gemini.model,
@@ -143,7 +361,7 @@ router.get('/models', (_req: Request, res: Response) => {
       {
         id: 'gemini-2.0-flash',
         name: 'Gemini 2.0 Flash',
-        description: 'Next-gen, ultra-fast multimodal model with high reasoning capability and audio/document comprehension.',
+        description: 'Next-gen, ultra-fast multimodal model with high reasoning capability.',
         recommended: true,
       },
       {
@@ -154,7 +372,7 @@ router.get('/models', (_req: Request, res: Response) => {
       {
         id: 'gemini-1.5-pro',
         name: 'Gemini 1.5 Pro',
-        description: 'Complex reasoning, math, coding, and multi-turn conversational intelligence.',
+        description: 'Complex reasoning, math, and multi-turn conversational intelligence.',
       },
     ],
   });

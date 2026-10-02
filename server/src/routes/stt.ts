@@ -1,5 +1,7 @@
-import { Router, Request, Response } from 'express';
+import { Router, Response } from 'express';
 import { uploadAudio } from '../middleware/upload.js';
+import { requireAuth, AuthenticatedRequest } from '../middleware/auth.js';
+import { asyncHandler } from '../middleware/asyncHandler.js';
 import { transcribeAudio } from '../services/stt.js';
 import { isConfigValid } from '../config/env.js';
 
@@ -7,51 +9,88 @@ const router = Router();
 
 /**
  * Speech-to-Text transcription endpoint
- * Accepts audio recording (WebM, WAV, MP3, OGG, M4A) via form-data 'audio'
+ * Accepts either:
+ * 1. Audio file attached via form-data 'audio' (Multer memory)
+ * 2. JSON / body with 'storagePath' referencing Supabase Storage bucket
  */
 router.post(
   '/transcribe',
+  requireAuth,
   uploadAudio.single('audio'),
-  async (req: Request, res: Response) => {
-    try {
-      if (!req.file) {
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    let buffer: Buffer | null = null;
+    let mimeType = 'audio/webm';
+    let fileName = 'recording.webm';
+    let fileSize = 0;
+
+    // Case 1: Uploaded file via Multer
+    if (req.file) {
+      buffer = req.file.buffer;
+      mimeType = req.file.mimetype || 'audio/webm';
+      fileName = req.file.originalname;
+      fileSize = req.file.size;
+    }
+    // Case 2: Supabase Storage path
+    else if (req.body.storagePath && req.supabase) {
+      const { data, error } = await req.supabase.storage
+        .from('uploads')
+        .download(req.body.storagePath);
+
+      if (error || !data) {
         res.status(400).json({
-          success: false,
-          error: 'No audio file provided. Please attach an audio file under field name "audio".',
+          error: `Could not load audio file from storage: ${error?.message || 'File not found'}`,
+          code: 'STORAGE_AUDIO_NOT_FOUND',
         });
         return;
       }
 
-      const mimeType = req.file.mimetype || 'audio/webm';
-      const buffer = req.file.buffer;
-
-      const result = await transcribeAudio(buffer, mimeType);
-
-      res.json({
-        success: true,
-        transcript: result.transcript,
-        confidence: result.confidence,
-        provider: result.provider,
-        fileName: req.file.originalname,
-        fileSize: req.file.size,
-        mimeType,
-        details: result.details || `Transcribed using ${result.provider}`,
-        timestamp: new Date().toISOString(),
+      const arrayBuffer = await data.arrayBuffer();
+      buffer = Buffer.from(arrayBuffer);
+      fileName = req.body.fileName || req.body.storagePath.split('/').pop() || 'recording.webm';
+      fileSize = buffer.length;
+      mimeType = req.body.mimeType || 'audio/webm';
+    } else {
+      res.status(400).json({
+        error: 'No audio file provided. Please attach an audio file or provide storagePath.',
+        code: 'MISSING_AUDIO_INPUT',
       });
-    } catch (err: any) {
-      console.error('[STT Route Error]:', err);
-      res.status(500).json({
-        success: false,
-        error: err.message || 'Speech transcription failed.',
-      });
+      return;
     }
-  }
+
+    const result = await transcribeAudio(buffer, mimeType);
+
+    // Save transcription record in Supabase
+    if (req.supabase && req.user) {
+      try {
+        await req.supabase.from('transcriptions').insert({
+          user_id: req.user.id,
+          transcript: result.transcript,
+          provider: result.provider,
+          confidence: result.confidence || 1.0,
+        });
+      } catch (dbErr) {
+        console.warn('[Transcription DB Record Warning]:', dbErr);
+      }
+    }
+
+    res.json({
+      success: true,
+      transcript: result.transcript,
+      confidence: result.confidence,
+      provider: result.provider,
+      fileName,
+      fileSize,
+      mimeType,
+      details: result.details || `Transcribed using ${result.provider}`,
+      timestamp: new Date().toISOString(),
+    });
+  })
 );
 
 /**
  * Speech-to-Text engine status
  */
-router.get('/status', (_req: Request, res: Response) => {
+router.get('/status', (_req, res: Response) => {
   res.json({
     success: true,
     googleCloudSpeech: {
@@ -66,7 +105,11 @@ router.get('/status', (_req: Request, res: Response) => {
         ? 'Gemini Multimodal Audio transcription is ready.'
         : 'GEMINI_API_KEY required for Gemini audio fallback.',
     },
-    activeEngine: isConfigValid.gcpSpeech ? 'Google Cloud Speech' : (isConfigValid.gemini ? 'Gemini Audio Fallback' : 'None'),
+    activeEngine: isConfigValid.gcpSpeech
+      ? 'Google Cloud Speech'
+      : isConfigValid.gemini
+      ? 'Gemini Audio Fallback'
+      : 'None',
   });
 });
 

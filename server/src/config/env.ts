@@ -1,44 +1,86 @@
 import dotenv from 'dotenv';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { z } from 'zod';
 
-// Load .env and .env.local from both server directory and root directory
+// Load .env and .env.local from both current directory and parent directory
 dotenv.config();
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 dotenv.config({ path: path.resolve(process.cwd(), '..', '.env.local') });
 dotenv.config({ path: path.resolve(process.cwd(), '..', '.env') });
 
-export const config = {
-  port: parseInt(process.env.PORT || '5000', 10),
-  nodeEnv: process.env.NODE_ENV || 'development',
+const envSchema = z.object({
+  PORT: z.string().default('5000').transform((val) => parseInt(val, 10)),
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  CLIENT_URL: z.string().default('http://localhost:5173'),
   
   // Supabase
+  SUPABASE_URL: z.string().optional().default(''),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().optional().default(''),
+  VITE_SUPABASE_URL: z.string().optional().default(''),
+  
+  SUPABASE_ANON_KEY: z.string().optional().default(''),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional().default(''),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().optional().default(''),
+  VITE_SUPABASE_ANON_KEY: z.string().optional().default(''),
+  
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(''),
+  
+  // Gemini AI
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GOOGLE_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
+  
+  // Google Cloud Speech
+  GOOGLE_APPLICATION_CREDENTIALS: z.string().optional().default(''),
+  GOOGLE_CLOUD_PROJECT_ID: z.string().optional().default(''),
+  GCP_PROJECT_ID: z.string().optional().default(''),
+  GOOGLE_CREDENTIALS_JSON: z.string().optional().default(''),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('❌ Environment validation failed:', parsed.error.format());
+}
+
+const rawEnv = parsed.success ? parsed.data : (process.env as any);
+
+const supabaseUrl =
+  rawEnv.SUPABASE_URL ||
+  rawEnv.NEXT_PUBLIC_SUPABASE_URL ||
+  rawEnv.VITE_SUPABASE_URL ||
+  '';
+
+const supabaseAnonKey =
+  rawEnv.SUPABASE_ANON_KEY ||
+  rawEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  rawEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  rawEnv.VITE_SUPABASE_ANON_KEY ||
+  '';
+
+const geminiApiKey = rawEnv.GEMINI_API_KEY || rawEnv.GOOGLE_API_KEY || '';
+
+export const config = {
+  port: typeof rawEnv.PORT === 'number' ? rawEnv.PORT : parseInt(rawEnv.PORT || '5000', 10),
+  nodeEnv: (rawEnv.NODE_ENV || 'development') as 'development' | 'production' | 'test',
+  clientUrl: rawEnv.CLIENT_URL || 'http://localhost:5173',
+
   supabase: {
-    url: process.env.SUPABASE_URL || 
-         process.env.NEXT_PUBLIC_SUPABASE_URL || 
-         process.env.VITE_SUPABASE_URL || '',
-    anonKey: process.env.SUPABASE_ANON_KEY || 
-             process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 
-             process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 
-             process.env.VITE_SUPABASE_ANON_KEY || '',
-    serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+    url: supabaseUrl,
+    anonKey: supabaseAnonKey,
+    serviceRoleKey: rawEnv.SUPABASE_SERVICE_ROLE_KEY || '',
   },
 
-  // Google Gemini AI
   gemini: {
-    apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '',
-    model: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+    apiKey: geminiApiKey,
+    model: rawEnv.GEMINI_MODEL || 'gemini-2.0-flash',
   },
 
-  // Google Cloud Speech-to-Text
   gcp: {
-    projectId: process.env.GOOGLE_CLOUD_PROJECT_ID || process.env.GCP_PROJECT_ID || '',
-    credentialsPath: process.env.GOOGLE_APPLICATION_CREDENTIALS || '',
-    credentialsJson: process.env.GOOGLE_CREDENTIALS_JSON || '',
+    projectId: rawEnv.GOOGLE_CLOUD_PROJECT_ID || rawEnv.GCP_PROJECT_ID || '',
+    credentialsPath: rawEnv.GOOGLE_APPLICATION_CREDENTIALS || '',
+    credentialsJson: rawEnv.GOOGLE_CREDENTIALS_JSON || '',
   },
-
-  // Client URL for CORS
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
 };
 
 export const isConfigValid = {

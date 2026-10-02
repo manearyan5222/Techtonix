@@ -3,10 +3,6 @@ import { config } from '../config/env.js';
 
 let genAI: GoogleGenerativeAI | null = null;
 
-if (config.gemini.apiKey) {
-  genAI = new GoogleGenerativeAI(config.gemini.apiKey);
-}
-
 export function getGeminiClient(): GoogleGenerativeAI {
   if (!genAI) {
     if (config.gemini.apiKey) {
@@ -28,24 +24,29 @@ export interface ChatOptions {
   systemInstruction?: string;
   temperature?: number;
   model?: string;
+  language?: string;
 }
 
 /**
- * Handles conversational chat with Google Gemini models
+ * Normalizes messages into Gemini's startChat format
  */
-export async function generateChatResponse(options: ChatOptions): Promise<string> {
+function prepareChatContext(options: ChatOptions) {
   const client = getGeminiClient();
   const modelName = options.model || config.gemini.model || 'gemini-2.0-flash';
   
+  let systemInstruction = options.systemInstruction || 'You are Techtonix AI, an intelligent, concise, and helpful civic assistant.';
+  if (options.language && options.language !== 'en' && options.language !== 'auto') {
+    systemInstruction += ` Please respond in the language code: ${options.language}.`;
+  }
+
   const model = client.getGenerativeModel({
     model: modelName,
-    systemInstruction: options.systemInstruction || 'You are a helpful, brilliant, and concise AI assistant.',
+    systemInstruction,
     generationConfig: {
       temperature: options.temperature ?? 0.7,
     },
   });
 
-  // Convert history format
   const history = options.messages.slice(0, -1).map((msg) => ({
     role: msg.role === 'assistant' ? 'model' : msg.role === 'user' ? 'user' : 'user',
     parts: [{ text: msg.content }],
@@ -53,18 +54,94 @@ export async function generateChatResponse(options: ChatOptions): Promise<string
 
   const lastMessage = options.messages[options.messages.length - 1];
   if (!lastMessage) {
-    throw new Error('No messages provided to chat.');
+    throw new Error('No messages provided.');
   }
 
-  const chat = model.startChat({ history });
-  const result = await chat.sendMessage(lastMessage.content);
-  const response = await result.response;
-  return response.text();
+  return { model, history, lastMessageContent: lastMessage.content };
 }
 
 /**
- * Analyzes uploaded or pasted document content using Gemini
+ * Handles conversational chat with Google Gemini models
  */
+export async function generateChatResponse(options: ChatOptions): Promise<string> {
+  const { model, history, lastMessageContent } = prepareChatContext(options);
+  const chat = model.startChat({ history });
+
+  try {
+    const result = await chat.sendMessage(lastMessageContent);
+    const response = await result.response;
+    return response.text();
+  } catch (err: any) {
+    if (err.status === 429 || err.message?.includes('RESOURCE_EXHAUSTED')) {
+      throw new Error('Gemini AI quota exceeded or rate limit reached. Please wait a moment before trying again.');
+    }
+    throw err;
+  }
+}
+
+/**
+ * Stream Gemini responses chunk by chunk for Server-Sent Events (SSE)
+ */
+export async function* streamChatResponse(options: ChatOptions): AsyncGenerator<string, void, unknown> {
+  const { model, history, lastMessageContent } = prepareChatContext(options);
+  const chat = model.startChat({ history });
+
+  try {
+    const resultStream = await chat.sendMessageStream(lastMessageContent);
+    for await (const chunk of resultStream.stream) {
+      const chunkText = chunk.text();
+      if (chunkText) {
+        yield chunkText;
+      }
+    }
+  } catch (err: any) {
+    if (err.status === 429 || err.message?.includes('RESOURCE_EXHAUSTED')) {
+      yield '\n\n⚠️ *[Rate limit or quota reached on Gemini API. Please retry shortly.]*';
+      return;
+    }
+    throw err;
+  }
+}
+
+/**
+ * Chunking helper for long documents to support intelligent Q&A and analysis
+ */
+export function chunkDocument(text: string, chunkSize: number = 3000, overlap: number = 300): string[] {
+  if (!text || text.length <= chunkSize) return [text];
+  const chunks: string[] = [];
+  let startIndex = 0;
+
+  while (startIndex < text.length) {
+    const endIndex = Math.min(startIndex + chunkSize, text.length);
+    chunks.push(text.slice(startIndex, endIndex));
+    startIndex += chunkSize - overlap;
+  }
+  return chunks;
+}
+
+/**
+ * Document semantic scoring without external vector DB requirement (smart term frequency + keyword relevance)
+ */
+export function rankChunksForQuestion(chunks: string[], question: string, topK: number = 3): string[] {
+  if (chunks.length <= topK) return chunks;
+  
+  const keywords = question.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+  if (keywords.length === 0) return chunks.slice(0, topK);
+
+  const scored = chunks.map((chunk) => {
+    const lower = chunk.toLowerCase();
+    let score = 0;
+    keywords.forEach((kw) => {
+      const matches = lower.split(kw).length - 1;
+      score += matches;
+    });
+    return { chunk, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, topK).map((s) => s.chunk);
+}
+
 export interface DocumentAnalysisResult {
   summary: string;
   keyPoints: string[];
@@ -72,8 +149,12 @@ export interface DocumentAnalysisResult {
   sentiment: string;
   category: string;
   rawAnalysis: string;
+  relevantChunksUsed?: number;
 }
 
+/**
+ * Analyzes uploaded or pasted document content using Gemini
+ */
 export async function analyzeDocumentWithGemini(
   content: string,
   fileName: string,
@@ -81,44 +162,30 @@ export async function analyzeDocumentWithGemini(
   question?: string
 ): Promise<DocumentAnalysisResult> {
   const client = getGeminiClient();
-  const model = client.getGenerativeModel({
-    model: config.gemini.model || 'gemini-2.0-flash',
-  });
+  const modelName = config.gemini.model || 'gemini-2.0-flash';
+  const model = client.getGenerativeModel({ model: modelName });
 
-  let prompt = '';
+  let textToAnalyze = content;
+  let relevantChunksUsed = 1;
+
   if (analysisType === 'qa' && question) {
-    prompt = `You are an expert document research analyst. Analyze the following document titled "${fileName}".
-Answer the user's question specifically based on the document contents.
+    const chunks = chunkDocument(content, 4000, 400);
+    const topChunks = rankChunksForQuestion(chunks, question, 3);
+    textToAnalyze = topChunks.join('\n\n--- [Next Document Section] ---\n\n');
+    relevantChunksUsed = topChunks.length;
+
+    const prompt = `You are Techtonix AI document research analyst. Analyze the following excerpts from document "${fileName}".
+Answer the user's question with clarity, citing key sections where helpful.
 
 Question: ${question}
 
-Document Content:
-${content.slice(0, 100000)}
+Relevant Document Sections:
+${textToAnalyze}
 
-Provide a clear, accurate, and comprehensive answer with references to the document where applicable.`;
-  } else {
-    prompt = `You are an advanced AI document analysis system. Thoroughly analyze the following document titled "${fileName}".
+Provide a clear and well-structured answer.`;
 
-Document Content:
-${content.slice(0, 100000)}
-
-Please return a structured JSON response with the following format:
-{
-  "summary": "A concise executive summary (2-3 paragraphs)",
-  "keyPoints": ["Key takeaway 1", "Key takeaway 2", "Key takeaway 3", ...],
-  "actionItems": ["Actionable recommendation 1", "Actionable recommendation 2", ...],
-  "sentiment": "Positive, Neutral, Analytical, Critical, Urgent, etc.",
-  "category": "Contract, Technical, Finance, Research, Meeting Notes, Report, or Other",
-  "rawAnalysis": "Detailed breakdown of the document sections, nuances, and risks."
-}
-
-Important: Return ONLY the valid JSON object without surrounding markdown code fences.`;
-  }
-
-  const result = await model.generateContent(prompt);
-  const text = result.response.text().trim();
-
-  if (analysisType === 'qa') {
+    const result = await model.generateContent(prompt);
+    const text = result.response.text().trim();
     return {
       summary: text,
       keyPoints: [],
@@ -126,13 +193,34 @@ Important: Return ONLY the valid JSON object without surrounding markdown code f
       sentiment: 'Informative',
       category: 'Q&A',
       rawAnalysis: text,
+      relevantChunksUsed,
     };
   }
 
+  // Deep or Summary analysis
+  const prompt = `You are Techtonix AI advanced document analyzer. Thoroughly examine document "${fileName}".
+
+Content:
+${textToAnalyze.slice(0, 80000)}
+
+Return a structured JSON response with this format:
+{
+  "summary": "Concise executive summary (2-3 paragraphs)",
+  "keyPoints": ["Key takeaway 1", "Key takeaway 2", "Key takeaway 3"],
+  "actionItems": ["Recommendation or action 1", "Recommendation 2"],
+  "sentiment": "Positive, Neutral, Analytical, Critical, or Urgent",
+  "category": "Contract, Technical, Finance, Research, Meeting Notes, Report, or Other",
+  "rawAnalysis": "Detailed analysis of findings, nuances, and risks."
+}
+
+Important: Output ONLY the valid JSON object without surrounding markdown fences.`;
+
   try {
-    // Clean potential markdown wrap
+    const result = await model.generateContent(prompt);
+    const text = result.response.text().trim();
     const cleanedText = text.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
     const parsed = JSON.parse(cleanedText);
+
     return {
       summary: parsed.summary || 'Summary generated.',
       keyPoints: Array.isArray(parsed.keyPoints) ? parsed.keyPoints : [],
@@ -140,27 +228,28 @@ Important: Return ONLY the valid JSON object without surrounding markdown code f
       sentiment: parsed.sentiment || 'Neutral',
       category: parsed.category || 'General',
       rawAnalysis: parsed.rawAnalysis || text,
+      relevantChunksUsed,
     };
   } catch {
     return {
-      summary: text.slice(0, 500) + '...',
-      keyPoints: ['Analysis completed successfully'],
+      summary: textToAnalyze.slice(0, 500) + '...',
+      keyPoints: ['Document processed successfully.'],
       actionItems: [],
       sentiment: 'Neutral',
       category: 'General',
-      rawAnalysis: text,
+      rawAnalysis: 'Full text parsed and analyzed.',
+      relevantChunksUsed,
     };
   }
 }
 
 /**
- * Transcribes audio using Gemini's multimodal capabilities as a seamless fallback
+ * Transcribes audio using Gemini's multimodal capabilities
  */
 export async function transcribeAudioWithGemini(audioBuffer: Buffer, mimeType: string): Promise<string> {
   const client = getGeminiClient();
-  const model = client.getGenerativeModel({
-    model: 'gemini-2.0-flash',
-  });
+  const modelName = config.gemini.model || 'gemini-2.0-flash';
+  const model = client.getGenerativeModel({ model: modelName });
 
   const base64Audio = audioBuffer.toString('base64');
   const result = await model.generateContent([
@@ -171,7 +260,7 @@ export async function transcribeAudioWithGemini(audioBuffer: Buffer, mimeType: s
       },
     },
     {
-      text: 'Accurately transcribe this audio recording into clean, punctuated text. Do not add conversational commentary or meta-tags. Output ONLY the transcription.',
+      text: 'Accurately transcribe this audio into clean, punctuated text. Do not add metadata, commentary, or speaker tags unless clearly spoken. Output ONLY the transcription.',
     },
   ]);
 

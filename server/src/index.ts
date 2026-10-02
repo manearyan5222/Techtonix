@@ -5,7 +5,7 @@ const PORT = config.port;
 
 app.listen(PORT, () => {
   console.log(`\n======================================================`);
-  console.log(`🚀 Hackathon 2026 Express Server is LIVE!`);
+  console.log(`🚀 Techtonix Express Server is LIVE!`);
   console.log(`📡 URL: http://localhost:${PORT}`);
   console.log(`🩺 Health check: http://localhost:${PORT}/api/health`);
   console.log(`🔑 Supabase: ${config.supabase.url ? 'Connected' : 'Missing URL'}`);

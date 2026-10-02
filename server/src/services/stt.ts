@@ -1,14 +1,20 @@
-import speech from '@google-cloud/speech';
 import fs from 'fs';
 import { config } from '../config/env.js';
 import { transcribeAudioWithGemini } from './gemini.js';
 
-let speechClient: speech.SpeechClient | null = null;
+let speechClient: any = null;
 
-function getSpeechClient(): speech.SpeechClient | null {
+async function getSpeechClient(): Promise<any> {
   if (speechClient) return speechClient;
 
   try {
+    const dynamicImport = new Function('specifier', 'return import(specifier)');
+    const speechModule = await dynamicImport('@google-cloud/speech').catch(() => null);
+    if (!speechModule) return null;
+
+    const SpeechClientClass = speechModule.default?.SpeechClient || speechModule.SpeechClient;
+    if (!SpeechClientClass) return null;
+
     const options: any = {};
     if (config.gcp.credentialsPath && fs.existsSync(config.gcp.credentialsPath)) {
       options.keyFilename = config.gcp.credentialsPath;
@@ -18,8 +24,7 @@ function getSpeechClient(): speech.SpeechClient | null {
       options.projectId = config.gcp.projectId;
     }
 
-    // Try initializing client
-    speechClient = new speech.SpeechClient(options);
+    speechClient = new SpeechClientClass(options);
     return speechClient;
   } catch (err) {
     console.warn('[STT] Failed to initialize Google Cloud SpeechClient:', err);
@@ -41,14 +46,13 @@ export async function transcribeAudio(
   audioBuffer: Buffer,
   mimeType: string = 'audio/webm'
 ): Promise<TranscriptionResponse> {
-  const client = getSpeechClient();
+  const client = await getSpeechClient();
 
   // Try Google Cloud Speech first if client is available and credentials exist
   if (client && (config.gcp.credentialsPath || config.gcp.credentialsJson)) {
     try {
       const audioBytes = audioBuffer.toString('base64');
-      
-      // Determine encoding based on MIME
+
       let encoding: any = 'WEBM_OPUS';
       let sampleRateHertz = 48000;
 
@@ -76,7 +80,7 @@ export async function transcribeAudio(
 
       const [response] = await client.recognize(request);
       const transcription = response.results
-        ?.map((result) => result.alternatives?.[0]?.transcript)
+        ?.map((result: any) => result.alternatives?.[0]?.transcript)
         .filter(Boolean)
         .join('\n');
 
