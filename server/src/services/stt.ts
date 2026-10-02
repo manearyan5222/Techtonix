@@ -94,7 +94,10 @@ export async function transcribeAudio(
         };
       }
     } catch (gcpError: any) {
-      console.warn('[STT] Google Cloud STT failed, falling back to Gemini Audio:', gcpError.message);
+      console.warn(
+        '[STT] Google Cloud STT failed, falling back to Gemini Audio:',
+        gcpError.message
+      );
     }
   }
 

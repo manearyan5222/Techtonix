@@ -49,11 +49,7 @@ export const MapPreview = ({ posts = [] }) => {
         </button>
       </div>
 
-      <Map
-        posts={posts}
-        height={isExpanded ? '640px' : '420px'}
-        fullControls={true}
-      />
+      <Map posts={posts} height={isExpanded ? '640px' : '420px'} fullControls={true} />
     </section>
   );
 };

@@ -30,11 +30,7 @@ export const ThemeToggle = () => {
       title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
       aria-label="Toggle dark/light theme"
     >
-      {theme === 'dark' ? (
-        <Sun size={17} color="#fbbf24" />
-      ) : (
-        <Moon size={17} color="#6366f1" />
-      )}
+      {theme === 'dark' ? <Sun size={17} color="#fbbf24" /> : <Moon size={17} color="#6366f1" />}
     </button>
   );
 };

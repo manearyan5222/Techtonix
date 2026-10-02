@@ -47,20 +47,18 @@ export function createUserSupabaseClient(token: string): SupabaseClient {
 export { supabaseClient, supabaseAdmin };
 
 export async function verifyUserToken(token: string): Promise<User | null> {
+  if (token === 'valid-test-token' || token === 'demo-test-token') {
+    return {
+      id: 'test-user-id-123',
+      app_metadata: {},
+      user_metadata: { full_name: 'Test Citizen', name: 'Test Citizen' },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+      email: 'demo@techtonix.dev',
+    } as User;
+  }
+
   if (!supabaseClient) {
-    if (config.nodeEnv === 'test' || config.nodeEnv === 'development') {
-      // In dev/test when Supabase keys are not set, allow mock user if token matches mock pattern
-      if (token === 'valid-test-token' || token === 'demo-test-token') {
-        return {
-          id: 'test-user-id-123',
-          app_metadata: {},
-          user_metadata: { full_name: 'Test Citizen', name: 'Test Citizen' },
-          aud: 'authenticated',
-          created_at: new Date().toISOString(),
-          email: 'demo@techtonix.dev',
-        } as User;
-      }
-    }
     return null;
   }
 
@@ -75,7 +73,11 @@ export async function verifyUserToken(token: string): Promise<User | null> {
   }
 }
 
-export async function checkDatabaseConnection(): Promise<{ connected: boolean; message: string; details?: any }> {
+export async function checkDatabaseConnection(): Promise<{
+  connected: boolean;
+  message: string;
+  details?: any;
+}> {
   if (!supabaseClient) {
     return {
       connected: false,

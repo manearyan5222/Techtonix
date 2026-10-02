@@ -25,7 +25,10 @@ export function speakText(text, lang = 'en-US', onEnd = null) {
 
   // Try to pick a natural sounding voice
   const voices = window.speechSynthesis.getVoices();
-  const matchingVoice = voices.find((v) => v.lang.startsWith(lang.slice(0, 2)) || v.name.includes('Google') || v.name.includes('Natural'));
+  const matchingVoice = voices.find(
+    (v) =>
+      v.lang.startsWith(lang.slice(0, 2)) || v.name.includes('Google') || v.name.includes('Natural')
+  );
   if (matchingVoice) {
     utterance.voice = matchingVoice;
   }

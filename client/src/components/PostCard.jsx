@@ -68,29 +68,75 @@ export const PostCard = ({ post, onRefresh }) => {
   };
 
   return (
-    <div className="glass-card card-hover" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+    <div
+      className="glass-card card-hover"
+      style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+    >
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.8rem' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '0.8rem',
+          }}
+        >
           <span className={`badge ${getBadgeClass(post.status, post.category)}`}>
             {post.category} • {post.status}
           </span>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+          <span
+            style={{
+              fontSize: '0.8rem',
+              color: 'var(--text-muted)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.3rem',
+            }}
+          >
             <Clock size={14} /> {getExpiryLabel(post.expires_at)}
           </span>
         </div>
 
-        <h3 style={{ margin: '0.4rem 0 0.6rem 0', fontSize: '1.2rem', lineHeight: '1.35', fontWeight: '700' }}>
-          <Link to={`/post/${post.id}`} style={{ textDecoration: 'none', color: 'var(--text-primary)' }}>
+        <h3
+          style={{
+            margin: '0.4rem 0 0.6rem 0',
+            fontSize: '1.2rem',
+            lineHeight: '1.35',
+            fontWeight: '700',
+          }}
+        >
+          <Link
+            to={`/post/${post.id}`}
+            style={{ textDecoration: 'none', color: 'var(--text-primary)' }}
+          >
             {post.title}
           </Link>
         </h3>
 
-        <p style={{ fontSize: '0.925rem', color: 'var(--text-secondary)', margin: '0.4rem 0 1rem 0', lineHeight: '1.5' }}>
-          {post.description.length > 130 ? post.description.substring(0, 130) + '...' : post.description}
+        <p
+          style={{
+            fontSize: '0.925rem',
+            color: 'var(--text-secondary)',
+            margin: '0.4rem 0 1rem 0',
+            lineHeight: '1.5',
+          }}
+        >
+          {post.description.length > 130
+            ? post.description.substring(0, 130) + '...'
+            : post.description}
         </p>
 
         {post.location && (
-          <div style={{ fontSize: '0.825rem', color: 'var(--accent-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <div
+            style={{
+              fontSize: '0.825rem',
+              color: 'var(--accent-primary)',
+              marginBottom: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+            }}
+          >
             <MapPin size={15} /> {post.location}
           </div>
         )}
@@ -99,15 +145,31 @@ export const PostCard = ({ post, onRefresh }) => {
           <img
             src={post.image_url}
             alt={post.title}
-            style={{ width: '100%', height: '180px', objectFit: 'cover', borderRadius: 'var(--radius-md)', marginBottom: '1rem', border: '1px solid var(--border-subtle)' }}
+            style={{
+              width: '100%',
+              height: '180px',
+              objectFit: 'cover',
+              borderRadius: 'var(--radius-md)',
+              marginBottom: '1rem',
+              border: '1px solid var(--border-subtle)',
+            }}
           />
         )}
       </div>
 
       <div>
-        <hr style={{ margin: '1rem 0 0.8rem 0', borderColor: 'var(--border-subtle)', opacity: 0.5 }} />
+        <hr
+          style={{ margin: '1rem 0 0.8rem 0', borderColor: 'var(--border-subtle)', opacity: 0.5 }}
+        />
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: '0.85rem',
+          }}
+        >
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button
               onClick={handleVote}
@@ -123,7 +185,8 @@ export const PostCard = ({ post, onRefresh }) => {
               className="btn btn-secondary btn-sm"
               title="Confirm still valid"
             >
-              <CheckCircle size={14} color="var(--emerald-text)" /> Valid ({post.still_valid_count || 0})
+              <CheckCircle size={14} color="var(--emerald-text)" /> Valid (
+              {post.still_valid_count || 0})
             </button>
 
             <button

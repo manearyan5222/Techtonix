@@ -24,7 +24,15 @@ export class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+        <div
+          style={{
+            minHeight: '80vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+          }}
+        >
           <div
             className="card"
             style={{
@@ -53,11 +61,26 @@ export class ErrorBoundary extends Component {
               <AlertTriangle size={30} />
             </div>
 
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '8px', color: 'var(--text-primary)' }}>
+            <h2
+              style={{
+                fontSize: '1.5rem',
+                fontWeight: 800,
+                marginBottom: '8px',
+                color: 'var(--text-primary)',
+              }}
+            >
               Something went wrong
             </h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', lineHeight: 1.6, marginBottom: '24px' }}>
-              An unexpected error occurred in this view. We've captured the diagnostics and your other data is safe.
+            <p
+              style={{
+                color: 'var(--text-secondary)',
+                fontSize: '0.925rem',
+                lineHeight: 1.6,
+                marginBottom: '24px',
+              }}
+            >
+              An unexpected error occurred in this view. We've captured the diagnostics and your
+              other data is safe.
             </p>
 
             {this.state.error && (
@@ -86,11 +109,7 @@ export class ErrorBoundary extends Component {
               >
                 <RefreshCw size={16} /> Try Again
               </button>
-              <button
-                onClick={this.handleReset}
-                className="btn btn-primary"
-                style={{ gap: '6px' }}
-              >
+              <button onClick={this.handleReset} className="btn btn-primary" style={{ gap: '6px' }}>
                 <Home size={16} /> Return Home
               </button>
             </div>

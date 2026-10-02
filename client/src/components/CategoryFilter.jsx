@@ -9,13 +9,13 @@ const CATEGORIES = [
   { id: 'announcement', label: '📢 Announcements' },
   { id: 'scholarship', label: '🎓 Scholarships' },
   { id: 'local_issue', label: '🚧 Local Issues' },
-  { id: 'other', label: '📌 Other' }
+  { id: 'other', label: '📌 Other' },
 ];
 
 export const CategoryFilter = ({ selected, onSelect }) => {
   return (
     <div className="filter-chips">
-      {CATEGORIES.map(cat => (
+      {CATEGORIES.map((cat) => (
         <button
           key={cat.id}
           className={`chip ${selected === cat.id ? 'active' : ''}`}

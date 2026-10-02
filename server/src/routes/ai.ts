@@ -4,7 +4,11 @@ import { uploadDocument } from '../middleware/upload.js';
 import { requireAuth, optionalAuth, AuthenticatedRequest } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { validateBody } from '../middleware/validation.js';
-import { generateChatResponse, streamChatResponse, analyzeDocumentWithGemini } from '../services/gemini.js';
+import {
+  generateChatResponse,
+  streamChatResponse,
+  analyzeDocumentWithGemini,
+} from '../services/gemini.js';
 import { config } from '../config/env.js';
 import mammoth from 'mammoth';
 
@@ -116,7 +120,9 @@ router.post(
       res.end();
     } catch (err: any) {
       console.error('[AI Stream Error]:', err);
-      res.write(`data: ${JSON.stringify({ error: err.message || 'Stream generation failed' })}\n\n`);
+      res.write(
+        `data: ${JSON.stringify({ error: err.message || 'Stream generation failed' })}\n\n`
+      );
       res.write(`data: [DONE]\n\n`);
       res.end();
     }

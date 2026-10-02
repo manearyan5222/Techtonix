@@ -69,7 +69,14 @@ export const ToastProvider = ({ children }) => {
               }}
             >
               <Icon size={18} color={iconColor} style={{ flexShrink: 0 }} />
-              <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', flex: 1 }}>
+              <span
+                style={{
+                  fontSize: '0.875rem',
+                  fontWeight: 500,
+                  color: 'var(--text-primary)',
+                  flex: 1,
+                }}
+              >
                 {toast.message}
               </span>
               <button

@@ -34,18 +34,14 @@ router.post(
         const userId = req.user?.id || 'anonymous';
         const path = `${userId}/${timestamp}_${cleanName}`;
 
-        const { data, error } = await supabase.storage
-          .from('uploads')
-          .upload(path, file.buffer, {
-            contentType: file.mimetype,
-            upsert: true,
-          });
+        const { data, error } = await supabase.storage.from('uploads').upload(path, file.buffer, {
+          contentType: file.mimetype,
+          upsert: true,
+        });
 
         if (!error && data) {
           storagePath = data.path;
-          const { data: publicData } = supabase.storage
-            .from('uploads')
-            .getPublicUrl(data.path);
+          const { data: publicData } = supabase.storage.from('uploads').getPublicUrl(data.path);
           storageUrl = publicData?.publicUrl || null;
         }
       } catch (storageErr: any) {

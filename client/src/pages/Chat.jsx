@@ -54,7 +54,8 @@ export const Chat = () => {
   const [messages, setMessages] = useState([
     {
       role: 'model',
-      content: 'Hello! I am **Techtonix AI**, your civic intelligence assistant powered by Google Gemini 2.0. How can I help you today?',
+      content:
+        'Hello! I am **Techtonix AI**, your civic intelligence assistant powered by Google Gemini 2.0. How can I help you today?',
     },
   ]);
   const [input, setInput] = useState('');
@@ -193,7 +194,10 @@ export const Chat = () => {
     recognition.onerror = (event) => {
       setIsListening(false);
       if (event.error === 'not-allowed') {
-        showToast('Microphone permission denied. Please enable mic access in your browser.', 'error');
+        showToast(
+          'Microphone permission denied. Please enable mic access in your browser.',
+          'error'
+        );
       } else {
         showToast(`Mic error: ${event.error}`, 'error');
       }
@@ -378,7 +382,14 @@ export const Chat = () => {
           opacity: sidebarOpen ? 1 : 0,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '16px',
+          }}
+        >
           <button
             onClick={handleNewChat}
             className="btn btn-primary btn-sm"
@@ -389,13 +400,36 @@ export const Chat = () => {
           </button>
         </div>
 
-        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+        <div
+          style={{
+            fontSize: '0.75rem',
+            fontWeight: 700,
+            color: 'var(--text-muted)',
+            textTransform: 'uppercase',
+            marginBottom: '8px',
+          }}
+        >
           Chat History
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div
+          style={{
+            flex: 1,
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px',
+          }}
+        >
           {sessions.length === 0 ? (
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', padding: '16px 8px', textAlign: 'center' }}>
+            <div
+              style={{
+                fontSize: '0.8rem',
+                color: 'var(--text-muted)',
+                padding: '16px 8px',
+                textAlign: 'center',
+              }}
+            >
               No past sessions yet.
             </div>
           ) : (
@@ -406,18 +440,28 @@ export const Chat = () => {
                 style={{
                   padding: '8px 10px',
                   borderRadius: 'var(--radius-sm, 6px)',
-                  backgroundColor: s.id === currentSessionId ? 'var(--accent-primary-subtle, rgba(0,82,255,0.1))' : 'transparent',
-                  border: s.id === currentSessionId ? '1px solid var(--accent-primary-border, rgba(0,82,255,0.3))' : '1px solid transparent',
+                  backgroundColor:
+                    s.id === currentSessionId
+                      ? 'var(--accent-primary-subtle, rgba(0,82,255,0.1))'
+                      : 'transparent',
+                  border:
+                    s.id === currentSessionId
+                      ? '1px solid var(--accent-primary-border, rgba(0,82,255,0.3))'
+                      : '1px solid transparent',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   fontSize: '0.85rem',
-                  color: s.id === currentSessionId ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  color:
+                    s.id === currentSessionId ? 'var(--accent-primary)' : 'var(--text-secondary)',
                 }}
               >
                 {editingSessionId === s.id ? (
-                  <div style={{ display: 'flex', gap: '4px', width: '100%' }} onClick={(e) => e.stopPropagation()}>
+                  <div
+                    style={{ display: 'flex', gap: '4px', width: '100%' }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <input
                       type="text"
                       value={editSessionTitle}
@@ -426,13 +470,24 @@ export const Chat = () => {
                       style={{ fontSize: '0.78rem', padding: '2px 6px' }}
                       autoFocus
                     />
-                    <button onClick={() => handleSaveRename(s.id)} className="btn btn-primary btn-sm" style={{ padding: '2px 6px' }}>
+                    <button
+                      onClick={() => handleSaveRename(s.id)}
+                      className="btn btn-primary btn-sm"
+                      style={{ padding: '2px 6px' }}
+                    >
                       <Check size={12} />
                     </button>
                   </div>
                 ) : (
                   <>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+                    <span
+                      style={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        flex: 1,
+                      }}
+                    >
                       <MessageSquare size={13} style={{ display: 'inline', marginRight: '6px' }} />
                       {s.title || 'Conversation'}
                     </span>
@@ -443,14 +498,24 @@ export const Chat = () => {
                           setEditingSessionId(s.id);
                           setEditSessionTitle(s.title || '');
                         }}
-                        style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--text-muted)',
+                          cursor: 'pointer',
+                        }}
                         title="Rename"
                       >
                         <Edit2 size={12} />
                       </button>
                       <button
                         onClick={(e) => handleDeleteSession(s.id, e)}
-                        style={{ background: 'none', border: 'none', color: 'var(--rose, #ef4444)', cursor: 'pointer' }}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--rose, #ef4444)',
+                          cursor: 'pointer',
+                        }}
                         title="Delete"
                       >
                         <Trash2 size={12} />
@@ -539,7 +604,12 @@ export const Chat = () => {
             <button
               onClick={() => {
                 setVoiceMode(!voiceMode);
-                showToast(voiceMode ? 'Voice conversation disabled' : 'Voice conversation enabled (auto-read replies)', 'info');
+                showToast(
+                  voiceMode
+                    ? 'Voice conversation disabled'
+                    : 'Voice conversation enabled (auto-read replies)',
+                  'info'
+                );
               }}
               className={`btn btn-sm ${voiceMode ? 'btn-primary' : 'btn-secondary'}`}
               title="Auto-read assistant replies out loud"
@@ -609,7 +679,9 @@ export const Chat = () => {
 
                 <div
                   style={{
-                    backgroundColor: isModel ? 'var(--bg-subtle, #f8fafc)' : 'var(--accent-primary)',
+                    backgroundColor: isModel
+                      ? 'var(--bg-subtle, #f8fafc)'
+                      : 'var(--accent-primary)',
                     color: isModel ? 'var(--text-primary)' : '#ffffff',
                     padding: '12px 16px',
                     borderRadius: '12px',
@@ -624,7 +696,10 @@ export const Chat = () => {
                   {msg.content ? (
                     msg.content
                   ) : isGenerating && idx === messages.length - 1 ? (
-                    <span className="animate-pulse-subtle" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <span
+                      className="animate-pulse-subtle"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                    >
                       <span>Thinking with Gemini</span>
                       <span className="dot-pulse">...</span>
                     </span>
@@ -632,12 +707,21 @@ export const Chat = () => {
 
                   {/* Actions for assistant messages */}
                   {isModel && msg.content && (
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px', marginTop: '8px' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'flex-end',
+                        gap: '6px',
+                        marginTop: '8px',
+                      }}
+                    >
                       <button
                         onClick={() => handleSpeakMessage(idx, msg.content)}
                         className="btn btn-ghost btn-sm"
                         style={{ padding: '2px 6px', fontSize: '0.75rem', height: 'auto' }}
-                        title={speakingMessageIndex === idx ? 'Stop speaking' : 'Read message out loud'}
+                        title={
+                          speakingMessageIndex === idx ? 'Stop speaking' : 'Read message out loud'
+                        }
                       >
                         {speakingMessageIndex === idx ? (
                           <VolumeX size={13} color="var(--rose, #ef4444)" />
@@ -672,8 +756,17 @@ export const Chat = () => {
         </div>
 
         {/* Input Bar */}
-        <div style={{ padding: '16px 20px', borderTop: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
-          <form onSubmit={handleSendMessage} style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <div
+          style={{
+            padding: '16px 20px',
+            borderTop: '1px solid var(--border-subtle)',
+            backgroundColor: 'var(--bg-surface)',
+          }}
+        >
+          <form
+            onSubmit={handleSendMessage}
+            style={{ display: 'flex', gap: '10px', alignItems: 'center' }}
+          >
             <button
               type="button"
               onClick={handleVoiceInput}
@@ -688,7 +781,11 @@ export const Chat = () => {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={isListening ? 'Listening to voice...' : 'Ask Techtonix AI anything or dictate with mic...'}
+              placeholder={
+                isListening
+                  ? 'Listening to voice...'
+                  : 'Ask Techtonix AI anything or dictate with mic...'
+              }
               className="input-control"
               style={{ flex: 1, padding: '12px 16px' }}
               disabled={isGenerating}
@@ -699,7 +796,11 @@ export const Chat = () => {
                 type="button"
                 onClick={handleStopGeneration}
                 className="btn btn-secondary"
-                style={{ backgroundColor: 'var(--rose-bg, #fee2e2)', color: '#dc2626', borderColor: '#fca5a5' }}
+                style={{
+                  backgroundColor: 'var(--rose-bg, #fee2e2)',
+                  color: '#dc2626',
+                  borderColor: '#fca5a5',
+                }}
               >
                 <Square size={16} fill="#dc2626" /> Stop
               </button>

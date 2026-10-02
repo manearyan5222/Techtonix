@@ -1,15 +1,15 @@
 import React from 'react';
-import { 
-  Sparkles, 
-  CheckCircle2, 
-  MapPin, 
-  Tag, 
-  Clock, 
-  AlertCircle, 
-  Send, 
-  Bookmark, 
-  Cpu, 
-  Edit3 
+import {
+  Sparkles,
+  CheckCircle2,
+  MapPin,
+  Tag,
+  Clock,
+  AlertCircle,
+  Send,
+  Bookmark,
+  Cpu,
+  Edit3,
 } from 'lucide-react';
 import { CATEGORIES } from '../lib/mockData.js';
 
@@ -57,15 +57,39 @@ export const AIAnalysisCard = ({
           <Sparkles size={28} className="animate-pulse-subtle" />
         </div>
 
-        <h4 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+        <h4
+          style={{
+            fontSize: '1.2rem',
+            fontWeight: 700,
+            color: 'var(--text-primary)',
+            marginBottom: '8px',
+          }}
+        >
           AI Extracting Semantic Signal...
         </h4>
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', maxWidth: '320px', lineHeight: 1.5, marginBottom: '24px' }}>
-          Categorizing entity, pinpointing location, calculating urgency, and generating structured tags.
+        <p
+          style={{
+            fontSize: '0.875rem',
+            color: 'var(--text-secondary)',
+            maxWidth: '320px',
+            lineHeight: 1.5,
+            marginBottom: '24px',
+          }}
+        >
+          Categorizing entity, pinpointing location, calculating urgency, and generating structured
+          tags.
         </p>
 
         {/* Skeleton Previews */}
-        <div style={{ width: '100%', maxWidth: '360px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '360px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+          }}
+        >
           <div className="skeleton" style={{ height: '36px', width: '100%' }} />
           <div className="skeleton" style={{ height: '36px', width: '85%' }} />
           <div className="skeleton" style={{ height: '36px', width: '92%' }} />
@@ -106,11 +130,26 @@ export const AIAnalysisCard = ({
           <Cpu size={24} color="var(--text-muted)" />
         </div>
 
-        <h4 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
+        <h4
+          style={{
+            fontSize: '1.1rem',
+            fontWeight: 700,
+            color: 'var(--text-primary)',
+            marginBottom: '6px',
+          }}
+        >
           AI Structuring Preview
         </h4>
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', maxWidth: '300px', lineHeight: 1.5 }}>
-          Type your message on the left and click <strong>"Analyze with AI"</strong> to automatically extract category, location, and tags.
+        <p
+          style={{
+            fontSize: '0.875rem',
+            color: 'var(--text-secondary)',
+            maxWidth: '300px',
+            lineHeight: 1.5,
+          }}
+        >
+          Type your message on the left and click <strong>"Analyze with AI"</strong> to
+          automatically extract category, location, and tags.
         </p>
       </div>
     );
@@ -133,7 +172,14 @@ export const AIAnalysisCard = ({
     >
       <div>
         {/* Header Eyebrow */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '20px',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span
               style={{
@@ -168,11 +214,22 @@ export const AIAnalysisCard = ({
         </div>
 
         {/* Editable Fields Form */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
-          
+        <div
+          style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}
+        >
           {/* Title Field */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+                color: 'var(--text-muted)',
+                marginBottom: '6px',
+              }}
+            >
               Title
             </label>
             <input
@@ -188,7 +245,17 @@ export const AIAnalysisCard = ({
           {/* Category & Urgency Row */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: '6px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  color: 'var(--text-muted)',
+                  marginBottom: '6px',
+                }}
+              >
                 Category
               </label>
               <select
@@ -207,7 +274,17 @@ export const AIAnalysisCard = ({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: '6px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  color: 'var(--text-muted)',
+                  marginBottom: '6px',
+                }}
+              >
                 Urgency
               </label>
               <select
@@ -226,7 +303,17 @@ export const AIAnalysisCard = ({
 
           {/* Location Field */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+                color: 'var(--text-muted)',
+                marginBottom: '6px',
+              }}
+            >
               Detected Location
             </label>
             <div style={{ position: 'relative' }}>
@@ -238,39 +325,78 @@ export const AIAnalysisCard = ({
                 style={{ paddingLeft: '36px' }}
                 id="ai-field-location"
               />
-              <MapPin size={16} color="var(--accent-primary)" style={{ position: 'absolute', left: '12px', top: '13px' }} />
+              <MapPin
+                size={16}
+                color="var(--accent-primary)"
+                style={{ position: 'absolute', left: '12px', top: '13px' }}
+              />
             </div>
           </div>
 
           {/* Tags Field */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+                color: 'var(--text-muted)',
+                marginBottom: '6px',
+              }}
+            >
               Tags (Comma separated)
             </label>
             <div style={{ position: 'relative' }}>
               <input
                 type="text"
-                value={Array.isArray(structuredData.tags) ? structuredData.tags.join(', ') : (structuredData.tags || '')}
-                onChange={(e) => setStructuredData({
-                  ...structuredData,
-                  tags: e.target.value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean)
-                })}
+                value={
+                  Array.isArray(structuredData.tags)
+                    ? structuredData.tags.join(', ')
+                    : structuredData.tags || ''
+                }
+                onChange={(e) =>
+                  setStructuredData({
+                    ...structuredData,
+                    tags: e.target.value
+                      .split(',')
+                      .map((t) => t.trim().replace(/^#/, ''))
+                      .filter(Boolean),
+                  })
+                }
                 className="input-control"
                 style={{ paddingLeft: '36px' }}
                 id="ai-field-tags"
               />
-              <Tag size={15} color="var(--text-muted)" style={{ position: 'absolute', left: '12px', top: '14px' }} />
+              <Tag
+                size={15}
+                color="var(--text-muted)"
+                style={{ position: 'absolute', left: '12px', top: '14px' }}
+              />
             </div>
           </div>
 
           {/* Suggested Expiry */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+                color: 'var(--text-muted)',
+                marginBottom: '6px',
+              }}
+            >
               Suggested Expiry
             </label>
             <select
               value={structuredData.expiryHours || 24}
-              onChange={(e) => setStructuredData({ ...structuredData, expiryHours: Number(e.target.value) })}
+              onChange={(e) =>
+                setStructuredData({ ...structuredData, expiryHours: Number(e.target.value) })
+              }
               className="input-control"
               style={{ fontSize: '0.875rem' }}
               id="ai-field-expiry"
@@ -282,7 +408,6 @@ export const AIAnalysisCard = ({
               <option value={168}>7 days (1 week)</option>
             </select>
           </div>
-
         </div>
 
         {/* Small Review Banner */}
@@ -301,7 +426,9 @@ export const AIAnalysisCard = ({
           }}
         >
           <CheckCircle2 size={16} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
-          <span>AI suggested these details. Review and adjust before publishing to the community.</span>
+          <span>
+            AI suggested these details. Review and adjust before publishing to the community.
+          </span>
         </div>
       </div>
 

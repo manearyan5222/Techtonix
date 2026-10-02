@@ -38,11 +38,26 @@ export const EmptyState = ({
         <Icon size={26} />
       </div>
 
-      <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+      <h3
+        style={{
+          fontSize: '1.25rem',
+          fontWeight: 700,
+          color: 'var(--text-primary)',
+          marginBottom: '8px',
+        }}
+      >
         {title}
       </h3>
 
-      <p style={{ fontSize: '0.925rem', color: 'var(--text-secondary)', lineHeight: 1.55, maxWidth: '420px', margin: '0 auto 24px' }}>
+      <p
+        style={{
+          fontSize: '0.925rem',
+          color: 'var(--text-secondary)',
+          lineHeight: 1.55,
+          maxWidth: '420px',
+          margin: '0 auto 24px',
+        }}
+      >
         {description}
       </p>
 

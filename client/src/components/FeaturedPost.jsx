@@ -23,7 +23,14 @@ export const FeaturedPost = ({ post }) => {
     >
       <div>
         {/* Editorial Eyebrow */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '16px',
+          }}
+        >
           <span
             style={{
               display: 'inline-flex',
@@ -92,11 +99,27 @@ export const FeaturedPost = ({ post }) => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              color: 'var(--text-muted)',
+              fontSize: '0.8rem',
+            }}
+          >
             <ThumbsUp size={13} />
             <span>{post.upvotes} helpful</span>
           </span>
-          <span style={{ color: 'var(--accent-primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <span
+            style={{
+              color: 'var(--accent-primary)',
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
             <span>Read signal</span>
             <ArrowRight size={14} />
           </span>

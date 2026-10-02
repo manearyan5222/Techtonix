@@ -38,7 +38,8 @@ const SAMPLE_POSTS = [
     id: 'post-1',
     title: '🚨 Emergency Water Pipe Leak on 4th Street',
     category: 'emergency',
-    description: 'Major water leak causing street flooding near 4th St & Broadway. City repair crew en route. Avoid the intersection.',
+    description:
+      'Major water leak causing street flooding near 4th St & Broadway. City repair crew en route. Avoid the intersection.',
     location: '4th St & Broadway Intersection',
     urgency: 'high',
     status: 'active',
@@ -53,7 +54,8 @@ const SAMPLE_POSTS = [
     id: 'post-2',
     title: '🎒 Lost Black North Face Backpack with Laptop',
     category: 'lost',
-    description: 'Left a black North Face backpack near the 2nd floor study tables at Central Library around 3 PM. Contains a Silver MacBook Air with stickers.',
+    description:
+      'Left a black North Face backpack near the 2nd floor study tables at Central Library around 3 PM. Contains a Silver MacBook Air with stickers.',
     location: 'Central Library, 2nd Floor Study Commons',
     urgency: 'medium',
     status: 'active',
@@ -68,7 +70,8 @@ const SAMPLE_POSTS = [
     id: 'post-3',
     title: '💻 Summer 2026 AI Research & Software Internship Openings',
     category: 'opportunities',
-    description: 'Techtonix Lab is accepting applications for summer software engineering and AI research interns. Flexible hybrid hours, stipend provided.',
+    description:
+      'Techtonix Lab is accepting applications for summer software engineering and AI research interns. Flexible hybrid hours, stipend provided.',
     location: 'Techtonix Innovation Hub (Building B)',
     urgency: 'medium',
     status: 'active',
@@ -77,7 +80,12 @@ const SAMPLE_POSTS = [
     net_votes: 65,
     still_valid_count: 45,
     tags: ['internship', 'hiring', 'ai'],
-    author: { id: 'usr-3', name: 'Dr. Evelyn Vance', email: 'evance@techtonix.dev', trust_score: 99 },
+    author: {
+      id: 'usr-3',
+      name: 'Dr. Evelyn Vance',
+      email: 'evance@techtonix.dev',
+      trust_score: 99,
+    },
   },
 ];
 
@@ -107,13 +115,15 @@ router.get(
     try {
       let query = supabaseClient
         .from('posts')
-        .select(`
+        .select(
+          `
           *,
           author:profiles(id, name, email, role, trust_score),
           votes(id, user_id, vote_type),
           validity_checks(id, user_id, status),
           reports(id, user_id)
-        `)
+        `
+        )
         .order('created_at', { ascending: false });
 
       if (status !== 'all') {
@@ -123,7 +133,9 @@ router.get(
         query = query.eq('category', category);
       }
       if (search) {
-        query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%,location.ilike.%${search}%`);
+        query = query.or(
+          `title.ilike.%${search}%,description.ilike.%${search}%,location.ilike.%${search}%`
+        );
       }
 
       const { data: posts, error } = await query;
@@ -146,8 +158,12 @@ router.get(
       const processed = posts.map((post: any) => {
         const upvotes = (post.votes || []).filter((v: any) => v.vote_type === 'up').length;
         const downvotes = (post.votes || []).filter((v: any) => v.vote_type === 'down').length;
-        const stillValidCount = (post.validity_checks || []).filter((v: any) => v.status === 'still_valid').length;
-        const outdatedCount = (post.validity_checks || []).filter((v: any) => v.status === 'outdated').length;
+        const stillValidCount = (post.validity_checks || []).filter(
+          (v: any) => v.status === 'still_valid'
+        ).length;
+        const outdatedCount = (post.validity_checks || []).filter(
+          (v: any) => v.status === 'outdated'
+        ).length;
         const reportsCount = (post.reports || []).length;
 
         const isExpired = new Date(post.expires_at) < new Date();
@@ -191,13 +207,15 @@ router.get(
 
     const { data: post, error } = await supabaseClient
       .from('posts')
-      .select(`
+      .select(
+        `
         *,
         author:profiles(id, name, email, role, trust_score),
         votes(id, user_id, vote_type),
         validity_checks(id, user_id, status),
         reports(id, user_id)
-      `)
+      `
+      )
       .eq('id', id)
       .single();
 

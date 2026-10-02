@@ -39,11 +39,27 @@ export const ProtectedRoute = ({ children }) => {
             <Lock size={24} />
           </div>
 
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px', letterSpacing: '-0.02em' }}>
+          <h2
+            style={{
+              fontSize: '1.5rem',
+              fontWeight: 800,
+              color: 'var(--text-primary)',
+              marginBottom: '8px',
+              letterSpacing: '-0.02em',
+            }}
+          >
             Authentication Required
           </h2>
-          <p style={{ fontSize: '0.925rem', color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: '28px' }}>
-            Please sign in to publish signals, validate reports, or access author controls on Techtonix.
+          <p
+            style={{
+              fontSize: '0.925rem',
+              color: 'var(--text-secondary)',
+              lineHeight: 1.55,
+              marginBottom: '28px',
+            }}
+          >
+            Please sign in to publish signals, validate reports, or access author controls on
+            Techtonix.
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

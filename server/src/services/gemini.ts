@@ -33,8 +33,10 @@ export interface ChatOptions {
 function prepareChatContext(options: ChatOptions) {
   const client = getGeminiClient();
   const modelName = options.model || config.gemini.model || 'gemini-2.0-flash';
-  
-  let systemInstruction = options.systemInstruction || 'You are Techtonix AI, an intelligent, concise, and helpful civic assistant.';
+
+  let systemInstruction =
+    options.systemInstruction ||
+    'You are Techtonix AI, an intelligent, concise, and helpful civic assistant.';
   if (options.language && options.language !== 'en' && options.language !== 'auto') {
     systemInstruction += ` Please respond in the language code: ${options.language}.`;
   }
@@ -73,7 +75,9 @@ export async function generateChatResponse(options: ChatOptions): Promise<string
     return response.text();
   } catch (err: any) {
     if (err.status === 429 || err.message?.includes('RESOURCE_EXHAUSTED')) {
-      throw new Error('Gemini AI quota exceeded or rate limit reached. Please wait a moment before trying again.');
+      throw new Error(
+        'Gemini AI quota exceeded or rate limit reached. Please wait a moment before trying again.'
+      );
     }
     throw err;
   }
@@ -82,7 +86,9 @@ export async function generateChatResponse(options: ChatOptions): Promise<string
 /**
  * Stream Gemini responses chunk by chunk for Server-Sent Events (SSE)
  */
-export async function* streamChatResponse(options: ChatOptions): AsyncGenerator<string, void, unknown> {
+export async function* streamChatResponse(
+  options: ChatOptions
+): AsyncGenerator<string, void, unknown> {
   const { model, history, lastMessageContent } = prepareChatContext(options);
   const chat = model.startChat({ history });
 
@@ -106,7 +112,11 @@ export async function* streamChatResponse(options: ChatOptions): AsyncGenerator<
 /**
  * Chunking helper for long documents to support intelligent Q&A and analysis
  */
-export function chunkDocument(text: string, chunkSize: number = 3000, overlap: number = 300): string[] {
+export function chunkDocument(
+  text: string,
+  chunkSize: number = 3000,
+  overlap: number = 300
+): string[] {
   if (!text || text.length <= chunkSize) return [text];
   const chunks: string[] = [];
   let startIndex = 0;
@@ -122,10 +132,17 @@ export function chunkDocument(text: string, chunkSize: number = 3000, overlap: n
 /**
  * Document semantic scoring without external vector DB requirement (smart term frequency + keyword relevance)
  */
-export function rankChunksForQuestion(chunks: string[], question: string, topK: number = 3): string[] {
+export function rankChunksForQuestion(
+  chunks: string[],
+  question: string,
+  topK: number = 3
+): string[] {
   if (chunks.length <= topK) return chunks;
-  
-  const keywords = question.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+
+  const keywords = question
+    .toLowerCase()
+    .split(/\W+/)
+    .filter((w) => w.length > 2);
   if (keywords.length === 0) return chunks.slice(0, topK);
 
   const scored = chunks.map((chunk) => {
@@ -218,7 +235,10 @@ Important: Output ONLY the valid JSON object without surrounding markdown fences
   try {
     const result = await model.generateContent(prompt);
     const text = result.response.text().trim();
-    const cleanedText = text.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+    const cleanedText = text
+      .replace(/^```json\s*/i, '')
+      .replace(/```\s*$/, '')
+      .trim();
     const parsed = JSON.parse(cleanedText);
 
     return {
@@ -246,7 +266,10 @@ Important: Output ONLY the valid JSON object without surrounding markdown fences
 /**
  * Transcribes audio using Gemini's multimodal capabilities
  */
-export async function transcribeAudioWithGemini(audioBuffer: Buffer, mimeType: string): Promise<string> {
+export async function transcribeAudioWithGemini(
+  audioBuffer: Buffer,
+  mimeType: string
+): Promise<string> {
   const client = getGeminiClient();
   const modelName = config.gemini.model || 'gemini-2.0-flash';
   const model = client.getGenerativeModel({ model: modelName });

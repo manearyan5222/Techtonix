@@ -108,8 +108,8 @@ router.get('/status', (_req, res: Response) => {
     activeEngine: isConfigValid.gcpSpeech
       ? 'Google Cloud Speech'
       : isConfigValid.gemini
-      ? 'Gemini Audio Fallback'
-      : 'None',
+        ? 'Gemini Audio Fallback'
+        : 'None',
   });
 });
 

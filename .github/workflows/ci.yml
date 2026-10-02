@@ -1,0 +1,46 @@
+name: Techtonix CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.x]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install Root & Workspace Dependencies
+        run: |
+          npm ci || npm install
+          cd server && npm ci || npm install
+          cd ../client && npm ci || npm install
+          cd ..
+
+      - name: Run TypeScript Typecheck
+        run: npm run typecheck
+
+      - name: Run Backend & Frontend Unit Tests
+        run: npm test
+        env:
+          NODE_ENV: test
+          SUPABASE_URL: https://placeholder.supabase.co
+          SUPABASE_ANON_KEY: placeholder-key
+          GEMINI_API_KEY: mock-api-key
+
+      - name: Build Frontend & Backend
+        run: npm run build

@@ -29,7 +29,15 @@ export const Signup = () => {
   };
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 68px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px' }}>
+    <div
+      style={{
+        minHeight: 'calc(100vh - 68px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '40px 24px',
+      }}
+    >
       <div
         className="card"
         style={{
@@ -54,11 +62,19 @@ export const Signup = () => {
             justifyContent: 'space-between',
             position: 'relative',
             overflow: 'hidden',
-            backgroundImage: 'radial-gradient(circle at 100% 0%, rgba(0, 82, 255, 0.25) 0%, transparent 60%)',
+            backgroundImage:
+              'radial-gradient(circle at 100% 0%, rgba(0, 82, 255, 0.25) 0%, transparent 60%)',
           }}
         >
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '24px' }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '24px',
+              }}
+            >
               <div
                 style={{
                   width: '36px',
@@ -72,17 +88,41 @@ export const Signup = () => {
               >
                 <Radio size={20} color="#fff" />
               </div>
-              <span style={{ fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#fff' }}>
+              <span
+                style={{
+                  fontSize: '1.25rem',
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
+                  color: '#fff',
+                }}
+              >
                 TECHTONIX
               </span>
             </div>
 
-            <h2 style={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.03em', marginBottom: '16px', color: '#ffffff' }}>
+            <h2
+              style={{
+                fontSize: '2rem',
+                fontWeight: 800,
+                lineHeight: 1.2,
+                letterSpacing: '-0.03em',
+                marginBottom: '16px',
+                color: '#ffffff',
+              }}
+            >
               Join the verified community network.
             </h2>
 
-            <p style={{ color: '#94a3b8', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '32px' }}>
-              Publish signals, track lost items, validate local alerts, and collaborate with neighbors to keep your city informed.
+            <p
+              style={{
+                color: '#94a3b8',
+                fontSize: '0.95rem',
+                lineHeight: 1.6,
+                marginBottom: '32px',
+              }}
+            >
+              Publish signals, track lost items, validate local alerts, and collaborate with
+              neighbors to keep your city informed.
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -91,7 +131,16 @@ export const Signup = () => {
                 'AI assistant structures your natural language posts',
                 'Zero spam: Community-verified moderation',
               ].map((item, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.875rem', color: '#cbd5e1' }}>
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    fontSize: '0.875rem',
+                    color: '#cbd5e1',
+                  }}
+                >
                   <CheckCircle2 size={16} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
                   <span>{item}</span>
                 </div>
@@ -99,13 +148,28 @@ export const Signup = () => {
             </div>
           </div>
 
-          <div style={{ marginTop: '36px', paddingTop: '20px', borderTop: '1px solid rgba(255, 255, 255, 0.1)', fontSize: '0.78rem', color: '#64748b' }}>
+          <div
+            style={{
+              marginTop: '36px',
+              paddingTop: '20px',
+              borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+              fontSize: '0.78rem',
+              color: '#64748b',
+            }}
+          >
             Built for Hackathon 2026 • Frontend Ready
           </div>
         </div>
 
         {/* RIGHT: Registration Form */}
-        <div style={{ padding: '48px 40px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <div
+          style={{
+            padding: '48px 40px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+          }}
+        >
           <div style={{ marginBottom: '24px' }}>
             <h3 className="heading-md" style={{ marginBottom: '6px' }}>
               Create an account
@@ -131,9 +195,20 @@ export const Signup = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
+          <form
+            onSubmit={handleSubmit}
+            style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}
+          >
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-secondary)' }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  marginBottom: '6px',
+                  color: 'var(--text-secondary)',
+                }}
+              >
                 Full Name
               </label>
               <input
@@ -148,7 +223,15 @@ export const Signup = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-secondary)' }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  marginBottom: '6px',
+                  color: 'var(--text-secondary)',
+                }}
+              >
                 Email Address
               </label>
               <input
@@ -163,7 +246,15 @@ export const Signup = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-secondary)' }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  marginBottom: '6px',
+                  color: 'var(--text-secondary)',
+                }}
+              >
                 Password
               </label>
               <input
@@ -190,7 +281,16 @@ export const Signup = () => {
           </form>
 
           {/* Quick Demo Access */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '4px 0 14px', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              margin: '4px 0 14px',
+              color: 'var(--text-muted)',
+              fontSize: '0.78rem',
+            }}
+          >
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
             <span>OR INSTANT ACCESS</span>
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
@@ -206,14 +306,20 @@ export const Signup = () => {
             <span>Try as Demo Citizen</span>
           </button>
 
-          <div style={{ textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '8px' }}>
+          <div
+            style={{
+              textAlign: 'center',
+              fontSize: '0.85rem',
+              color: 'var(--text-muted)',
+              marginTop: '8px',
+            }}
+          >
             Already have an account?{' '}
             <Link to="/login" style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>
               Sign in
             </Link>
           </div>
         </div>
-
       </div>
     </div>
   );

@@ -289,10 +289,22 @@ router.get(
     if (supabase) {
       try {
         const [chatRes, docRes, transRes, postRes] = await Promise.all([
-          supabase.from('chat_messages').select('id', { count: 'exact', head: true }).eq('user_id', userId),
-          supabase.from('documents').select('id', { count: 'exact', head: true }).eq('user_id', userId),
-          supabase.from('transcriptions').select('id', { count: 'exact', head: true }).eq('user_id', userId),
-          supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId),
+          supabase
+            .from('chat_messages')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', userId),
+          supabase
+            .from('documents')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', userId),
+          supabase
+            .from('transcriptions')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', userId),
+          supabase
+            .from('posts')
+            .select('id', { count: 'exact', head: true })
+            .eq('author_id', userId),
         ]);
 
         chatCount = chatRes.count || 0;

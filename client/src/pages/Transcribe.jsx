@@ -177,14 +177,31 @@ export const Transcribe = () => {
           Speech-to-Text <span className="text-gradient">Intelligence</span>
         </h1>
         <p className="body-lead" style={{ maxWidth: '650px', margin: '0 auto' }}>
-          Record dictations, voice memos, interviews, or upload audio files. Transcribed with Google Cloud STT & Gemini Audio Intelligence.
+          Record dictations, voice memos, interviews, or upload audio files. Transcribed with Google
+          Cloud STT & Gemini Audio Intelligence.
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 420px) 1fr', gap: '24px', alignItems: 'start' }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(320px, 420px) 1fr',
+          gap: '24px',
+          alignItems: 'start',
+        }}
+      >
         {/* Recorder / Upload Box */}
         <div className="card" style={{ padding: '28px', backgroundColor: 'var(--bg-surface)' }}>
-          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h3
+            style={{
+              fontSize: '1.15rem',
+              fontWeight: 700,
+              marginBottom: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
             <Radio size={18} color="var(--accent-primary)" /> Voice Recorder & Input
           </h3>
 
@@ -209,15 +226,32 @@ export const Transcribe = () => {
               {isRecording ? <MicOff size={32} /> : <Mic size={32} />}
             </button>
 
-            <div style={{ fontWeight: 700, fontSize: '1.1rem', color: isRecording ? 'var(--rose, #ef4444)' : 'var(--text-primary)' }}>
-              {isRecording ? `Recording... 00:${recordingDuration.toString().padStart(2, '0')}` : 'Tap Mic to Record'}
+            <div
+              style={{
+                fontWeight: 700,
+                fontSize: '1.1rem',
+                color: isRecording ? 'var(--rose, #ef4444)' : 'var(--text-primary)',
+              }}
+            >
+              {isRecording
+                ? `Recording... 00:${recordingDuration.toString().padStart(2, '0')}`
+                : 'Tap Mic to Record'}
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               Safari, Chrome, Edge, and Firefox supported
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '0.78rem', margin: '8px 0 16px 0' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              color: 'var(--text-muted)',
+              fontSize: '0.78rem',
+              margin: '8px 0 16px 0',
+            }}
+          >
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
             <span>OR UPLOAD AUDIO</span>
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
@@ -243,7 +277,12 @@ export const Transcribe = () => {
           >
             <Upload size={16} />
             <span>Upload WebM, WAV, MP3, M4A, OGG</span>
-            <input type="file" accept="audio/*" onChange={handleFileChange} style={{ display: 'none' }} />
+            <input
+              type="file"
+              accept="audio/*"
+              onChange={handleFileChange}
+              style={{ display: 'none' }}
+            />
           </label>
 
           {/* Audio Player Preview */}
@@ -302,8 +341,16 @@ export const Transcribe = () => {
               <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '6px' }}>
                 Transcription Results
               </h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: '380px', margin: '0 auto' }}>
-                Record speech or upload an audio file on the left to see precise real-time transcriptions.
+              <p
+                style={{
+                  color: 'var(--text-secondary)',
+                  fontSize: '0.9rem',
+                  maxWidth: '380px',
+                  margin: '0 auto',
+                }}
+              >
+                Record speech or upload an audio file on the left to see precise real-time
+                transcriptions.
               </p>
             </div>
           ) : (
@@ -325,29 +372,57 @@ export const Transcribe = () => {
                   <h3 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '4px' }}>
                     Transcribed Text
                   </h3>
-                  <div style={{ display: 'flex', gap: '8px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    <span>Provider: <strong>{transcriptionData.provider}</strong></span>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '8px',
+                      fontSize: '0.8rem',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    <span>
+                      Provider: <strong>{transcriptionData.provider}</strong>
+                    </span>
                     <span>•</span>
-                    <span>Confidence: <strong>{(transcriptionData.confidence * 100).toFixed(1)}%</strong></span>
+                    <span>
+                      Confidence:{' '}
+                      <strong>{(transcriptionData.confidence * 100).toFixed(1)}%</strong>
+                    </span>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <button onClick={handleCopy} className="btn btn-secondary btn-sm" title="Copy text">
+                  <button
+                    onClick={handleCopy}
+                    className="btn btn-secondary btn-sm"
+                    title="Copy text"
+                  >
                     {copied ? <Check size={14} color="#10b981" /> : <Copy size={14} />}
                     <span>{copied ? 'Copied' : 'Copy'}</span>
                   </button>
 
-                  <button onClick={handleToggleSpeak} className="btn btn-secondary btn-sm" title="Listen text">
+                  <button
+                    onClick={handleToggleSpeak}
+                    className="btn btn-secondary btn-sm"
+                    title="Listen text"
+                  >
                     {isSpeaking ? <VolumeX size={14} /> : <Volume2 size={14} />}
                     <span>{isSpeaking ? 'Stop' : 'Listen'}</span>
                   </button>
 
-                  <button onClick={handleExportMD} className="btn btn-secondary btn-sm" title="Download Markdown">
+                  <button
+                    onClick={handleExportMD}
+                    className="btn btn-secondary btn-sm"
+                    title="Download Markdown"
+                  >
                     <FileCode size={14} /> .MD
                   </button>
 
-                  <button onClick={handleExportPDF} className="btn btn-secondary btn-sm" title="Download PDF">
+                  <button
+                    onClick={handleExportPDF}
+                    className="btn btn-secondary btn-sm"
+                    title="Download PDF"
+                  >
                     <Download size={14} /> .PDF
                   </button>
                 </div>

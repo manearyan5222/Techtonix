@@ -2,7 +2,8 @@
 
 :root {
   /* Fonts */
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:
+    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Colors - Modern Techtonix Palette */
@@ -77,7 +78,7 @@
   --max-width: 1240px;
 }
 
-[data-theme="light"] {
+[data-theme='light'] {
   --bg-app: #f8fafc;
   --bg-surface: rgba(255, 255, 255, 0.85);
   --bg-surface-elevated: #ffffff;
@@ -116,7 +117,7 @@
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-app);
-  background-image: 
+  background-image:
     radial-gradient(at 15% 15%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
     radial-gradient(at 85% 25%, rgba(168, 85, 247, 0.1) 0px, transparent 50%),
     radial-gradient(at 50% 80%, rgba(99, 102, 241, 0.08) 0px, transparent 50%);
@@ -219,7 +220,8 @@ a {
 }
 
 /* Cards & Glassmorphism */
-.card, .glass-card {
+.card,
+.glass-card {
   background: var(--bg-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -230,7 +232,8 @@ a {
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.card-hover:hover, .glass-card:hover {
+.card-hover:hover,
+.glass-card:hover {
   border-color: var(--accent-primary-border);
   box-shadow: var(--shadow-md), var(--accent-glow);
   transform: translateY(-4px);
@@ -260,7 +263,9 @@ a {
 }
 
 /* Buttons */
-.btn, button.primary, button.secondary {
+.btn,
+button.primary,
+button.secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -276,34 +281,42 @@ a {
   white-space: nowrap;
 }
 
-.btn:active, button:active {
+.btn:active,
+button:active {
   transform: scale(0.97);
 }
 
-.btn:disabled, button:disabled {
+.btn:disabled,
+button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   transform: none !important;
 }
 
-.btn-primary, button.primary {
+.btn-primary,
+button.primary {
   background: var(--accent-gradient);
   color: #ffffff;
   border: none;
   box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
 }
-.btn-primary:hover:not(:disabled), button.primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled),
+button.primary:hover:not(:disabled) {
   box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
   transform: translateY(-2px);
 }
 
-.btn-secondary, button.secondary, button.outline {
+.btn-secondary,
+button.secondary,
+button.outline {
   background: var(--bg-surface-elevated);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-xs);
 }
-.btn-secondary:hover:not(:disabled), button.secondary:hover:not(:disabled), button.outline:hover:not(:disabled) {
+.btn-secondary:hover:not(:disabled),
+button.secondary:hover:not(:disabled),
+button.outline:hover:not(:disabled) {
   background: var(--bg-subtle-hover);
   border-color: var(--border-strong);
   transform: translateY(-1px);
@@ -449,8 +462,14 @@ a {
 
 /* Micro-animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fade-in {
@@ -458,8 +477,13 @@ a {
 }
 
 @keyframes pulseSubtle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 .animate-pulse-subtle {
@@ -467,8 +491,12 @@ a {
 }
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .skeleton {

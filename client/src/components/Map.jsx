@@ -1,21 +1,26 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  MapPin, 
-  Layers, 
-  ZoomIn, 
-  ZoomOut, 
-  Maximize2, 
-  Compass, 
-  X, 
+import {
+  MapPin,
+  Layers,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  Compass,
+  X,
   ArrowUpRight,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 
-export const Map = ({ posts = [], height = '460px', fullControls = true, selectedPostId = null }) => {
+export const Map = ({
+  posts = [],
+  height = '460px',
+  fullControls = true,
+  selectedPostId = null,
+}) => {
   const [activePin, setActivePin] = useState(() => {
-    return selectedPostId ? posts.find(p => p.id === selectedPostId) : null;
+    return selectedPostId ? posts.find((p) => p.id === selectedPostId) : null;
   });
   const [zoomLevel, setZoomLevel] = useState(1);
   const [activeLayer, setActiveLayer] = useState('all');
@@ -35,7 +40,7 @@ export const Map = ({ posts = [], height = '460px', fullControls = true, selecte
     }
   };
 
-  const filteredPosts = posts.filter(p => {
+  const filteredPosts = posts.filter((p) => {
     if (activeLayer === 'all') return true;
     if (activeLayer === 'urgent') return p.urgency === 'High';
     return p.category.toLowerCase() === activeLayer.toLowerCase();
@@ -309,7 +314,15 @@ export const Map = ({ posts = [], height = '460px', fullControls = true, selecte
             animation: 'fadeIn 0.2s ease',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '8px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: '8px',
+              marginBottom: '8px',
+            }}
+          >
             <span className="badge badge-neutral" style={{ fontSize: '0.7rem' }}>
               {activePin.category}
             </span>
@@ -327,11 +340,28 @@ export const Map = ({ posts = [], height = '460px', fullControls = true, selecte
             </button>
           </div>
 
-          <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', lineHeight: 1.3 }}>
+          <h4
+            style={{
+              fontSize: '0.95rem',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+              marginBottom: '6px',
+              lineHeight: 1.3,
+            }}
+          >
             {activePin.title}
           </h4>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '0.78rem',
+              color: 'var(--text-muted)',
+              marginBottom: '12px',
+            }}
+          >
             <MapPin size={13} color="var(--accent-primary)" />
             <span>{activePin.location}</span>
           </div>

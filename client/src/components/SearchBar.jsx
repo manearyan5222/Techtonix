@@ -1,7 +1,12 @@
 import React from 'react';
 import { Search, X, MapPin } from 'lucide-react';
 
-export const SearchBar = ({ value, onChange, placeholder = 'Search your community...', onClear }) => {
+export const SearchBar = ({
+  value,
+  onChange,
+  placeholder = 'Search your community...',
+  onClear,
+}) => {
   return (
     <div
       style={{
@@ -26,7 +31,12 @@ export const SearchBar = ({ value, onChange, placeholder = 'Search your communit
       >
         <Search
           size={18}
-          style={{ color: 'var(--text-muted)', marginLeft: '6px', marginRight: '10px', flexShrink: 0 }}
+          style={{
+            color: 'var(--text-muted)',
+            marginLeft: '6px',
+            marginRight: '10px',
+            flexShrink: 0,
+          }}
         />
 
         <input

@@ -93,7 +93,14 @@ export const Login = () => {
         onClick={handleGoogleLogin}
         disabled={loading}
         className="btn btn-secondary"
-        style={{ width: '100%', marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+        style={{
+          width: '100%',
+          marginBottom: '14px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+        }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24">
           <path
@@ -121,22 +128,45 @@ export const Login = () => {
         type="button"
         onClick={handleDemoAccess}
         className="btn btn-secondary"
-        style={{ width: '100%', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+        style={{
+          width: '100%',
+          marginBottom: '16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+        }}
       >
         <Sparkles size={16} color="var(--accent-primary)" />
         <span>1-Click Instant Demo Login</span>
       </button>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-muted)', fontSize: '0.78rem', marginBottom: '16px' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          color: 'var(--text-muted)',
+          fontSize: '0.78rem',
+          marginBottom: '16px',
+        }}
+      >
         <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
         <span>OR EMAIL & PASSWORD</span>
         <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+      >
         {isSignup && (
           <div>
-            <label style={{ fontSize: '0.8rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Full Name</label>
+            <label
+              style={{ fontSize: '0.8rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}
+            >
+              Full Name
+            </label>
             <input
               type="text"
               placeholder="Alex Rivers"
@@ -149,7 +179,11 @@ export const Login = () => {
         )}
 
         <div>
-          <label style={{ fontSize: '0.8rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Email Address</label>
+          <label
+            style={{ fontSize: '0.8rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}
+          >
+            Email Address
+          </label>
           <input
             type="email"
             placeholder="citizen@techtonix.dev"
@@ -161,7 +195,11 @@ export const Login = () => {
         </div>
 
         <div>
-          <label style={{ fontSize: '0.8rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Password</label>
+          <label
+            style={{ fontSize: '0.8rem', fontWeight: 700, display: 'block', marginBottom: '4px' }}
+          >
+            Password
+          </label>
           <input
             type="password"
             placeholder="••••••••••••"
@@ -172,7 +210,12 @@ export const Login = () => {
           />
         </div>
 
-        <button type="submit" className="btn btn-primary btn-lg" disabled={loading} style={{ width: '100%', marginTop: '6px' }}>
+        <button
+          type="submit"
+          className="btn btn-primary btn-lg"
+          disabled={loading}
+          style={{ width: '100%', marginTop: '6px' }}
+        >
           {loading ? 'Please wait...' : isSignup ? 'Create Account' : 'Sign In'}
         </button>
       </form>

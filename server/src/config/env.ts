@@ -9,27 +9,30 @@ dotenv.config({ path: path.resolve(process.cwd(), '..', '.env.local') });
 dotenv.config({ path: path.resolve(process.cwd(), '..', '.env') });
 
 const envSchema = z.object({
-  PORT: z.string().default('5000').transform((val) => parseInt(val, 10)),
+  PORT: z
+    .string()
+    .default('5000')
+    .transform((val) => parseInt(val, 10)),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   CLIENT_URL: z.string().default('http://localhost:5173'),
-  
+
   // Supabase
   SUPABASE_URL: z.string().optional().default(''),
   NEXT_PUBLIC_SUPABASE_URL: z.string().optional().default(''),
   VITE_SUPABASE_URL: z.string().optional().default(''),
-  
+
   SUPABASE_ANON_KEY: z.string().optional().default(''),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional().default(''),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().optional().default(''),
   VITE_SUPABASE_ANON_KEY: z.string().optional().default(''),
-  
+
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(''),
-  
+
   // Gemini AI
   GEMINI_API_KEY: z.string().optional().default(''),
   GOOGLE_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
-  
+
   // Google Cloud Speech
   GOOGLE_APPLICATION_CREDENTIALS: z.string().optional().default(''),
   GOOGLE_CLOUD_PROJECT_ID: z.string().optional().default(''),
@@ -46,10 +49,7 @@ if (!parsed.success) {
 const rawEnv = parsed.success ? parsed.data : (process.env as any);
 
 const supabaseUrl =
-  rawEnv.SUPABASE_URL ||
-  rawEnv.NEXT_PUBLIC_SUPABASE_URL ||
-  rawEnv.VITE_SUPABASE_URL ||
-  '';
+  rawEnv.SUPABASE_URL || rawEnv.NEXT_PUBLIC_SUPABASE_URL || rawEnv.VITE_SUPABASE_URL || '';
 
 const supabaseAnonKey =
   rawEnv.SUPABASE_ANON_KEY ||
@@ -86,5 +86,7 @@ export const config = {
 export const isConfigValid = {
   supabase: Boolean(config.supabase.url && config.supabase.anonKey),
   gemini: Boolean(config.gemini.apiKey),
-  gcpSpeech: Boolean(config.gcp.credentialsPath || config.gcp.credentialsJson || config.gcp.projectId),
+  gcpSpeech: Boolean(
+    config.gcp.credentialsPath || config.gcp.credentialsJson || config.gcp.projectId
+  ),
 };

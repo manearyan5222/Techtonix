@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  ThumbsUp, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Flag, 
-  Check, 
-  Share2, 
+import {
+  ThumbsUp,
+  CheckCircle2,
+  AlertTriangle,
+  Flag,
+  Check,
+  Share2,
   Lock,
-  Sparkles
+  Sparkles,
 } from 'lucide-react';
 import { votePost, validatePost, resolvePost } from '../lib/api.js';
 
@@ -81,17 +81,35 @@ export const ValidationActions = ({ post, onPostUpdated, onOpenReportModal }) =>
       >
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.825rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <span
+              style={{
+                fontSize: '0.825rem',
+                fontWeight: 700,
+                color: 'var(--text-primary)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+              }}
+            >
               Community Verification
             </span>
             <span className="badge badge-neutral" style={{ fontSize: '0.7rem' }}>
-              Consensus Score: {Math.round(((post.validations?.validCount || 0) / Math.max(1, (post.validations?.validCount || 0) + (post.validations?.outdatedCount || 0))) * 100)}%
+              Consensus Score:{' '}
+              {Math.round(
+                ((post.validations?.validCount || 0) /
+                  Math.max(
+                    1,
+                    (post.validations?.validCount || 0) + (post.validations?.outdatedCount || 0)
+                  )) *
+                  100
+              )}
+              %
             </span>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
             {post.validations?.validCount > 0 ? (
               <span style={{ color: 'var(--emerald)', fontWeight: 600 }}>
-                ✓ {post.validations.validCount} {post.validations.validCount === 1 ? 'person' : 'people'} marked this as still valid
+                ✓ {post.validations.validCount}{' '}
+                {post.validations.validCount === 1 ? 'person' : 'people'} marked this as still valid
               </span>
             ) : (
               'Be the first community member to verify this signal.'
@@ -100,11 +118,7 @@ export const ValidationActions = ({ post, onPostUpdated, onOpenReportModal }) =>
         </div>
 
         {/* Share Button */}
-        <button
-          onClick={handleShare}
-          className="btn btn-secondary btn-sm"
-          title="Share link"
-        >
+        <button onClick={handleShare} className="btn btn-secondary btn-sm" title="Share link">
           {copiedLink ? <Check size={14} color="var(--emerald)" /> : <Share2 size={14} />}
           <span>{copiedLink ? 'Link Copied' : 'Share'}</span>
         </button>
@@ -121,7 +135,6 @@ export const ValidationActions = ({ post, onPostUpdated, onOpenReportModal }) =>
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          
           {/* Helpful / Upvote Button */}
           <button
             onClick={handleVote}
@@ -139,7 +152,8 @@ export const ValidationActions = ({ post, onPostUpdated, onOpenReportModal }) =>
             disabled={loadingAction?.startsWith('valid-') || isResolved}
             className={`btn btn-sm ${post.validations?.userVoted === 'valid' ? 'btn-primary' : 'btn-secondary'}`}
             style={{
-              backgroundColor: post.validations?.userVoted === 'valid' ? 'var(--emerald)' : undefined,
+              backgroundColor:
+                post.validations?.userVoted === 'valid' ? 'var(--emerald)' : undefined,
               borderColor: post.validations?.userVoted === 'valid' ? 'var(--emerald)' : undefined,
             }}
             id="btn-still-valid"
@@ -154,7 +168,8 @@ export const ValidationActions = ({ post, onPostUpdated, onOpenReportModal }) =>
             disabled={loadingAction?.startsWith('valid-') || isResolved}
             className={`btn btn-sm ${post.validations?.userVoted === 'outdated' ? 'btn-primary' : 'btn-secondary'}`}
             style={{
-              backgroundColor: post.validations?.userVoted === 'outdated' ? 'var(--rose)' : undefined,
+              backgroundColor:
+                post.validations?.userVoted === 'outdated' ? 'var(--rose)' : undefined,
               borderColor: post.validations?.userVoted === 'outdated' ? 'var(--rose)' : undefined,
             }}
             id="btn-outdated"

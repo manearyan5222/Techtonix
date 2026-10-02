@@ -18,7 +18,12 @@ export function exportToMarkdown(content, filename = 'techtonix-export.md') {
 /**
  * Downloads formatted text / report as a clean, styled PDF
  */
-export function exportToPDF({ title = 'Techtonix Report', subtitle = '', content = '', filename = 'techtonix-report.pdf' }) {
+export function exportToPDF({
+  title = 'Techtonix Report',
+  subtitle = '',
+  content = '',
+  filename = 'techtonix-report.pdf',
+}) {
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -35,11 +40,15 @@ export function exportToPDF({ title = 'Techtonix Report', subtitle = '', content
   doc.setFontSize(20);
   doc.setTextColor(30, 41, 59);
   doc.text('TECHTONIX', margin, yPos);
-  
+
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(100, 116, 139);
-  doc.text(`Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}`, margin, yPos + 6);
+  doc.text(
+    `Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}`,
+    margin,
+    yPos + 6
+  );
 
   yPos += 16;
   doc.setDrawColor(226, 232, 240);

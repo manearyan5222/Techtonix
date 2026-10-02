@@ -42,15 +42,22 @@ export const Navbar = () => {
         marginBottom: '1.5rem',
       }}
     >
-      <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div
+        className="container"
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+      >
         {/* Brand Logo */}
-        <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+        <Link
+          to="/"
+          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.6rem' }}
+        >
           <div
             style={{
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: 'var(--accent-gradient, linear-gradient(135deg, #0052ff 0%, #7928ca 100%))',
+              background:
+                'var(--accent-gradient, linear-gradient(135deg, #0052ff 0%, #7928ca 100%))',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -59,7 +66,10 @@ export const Navbar = () => {
           >
             <Sparkles size={20} color="#ffffff" />
           </div>
-          <span style={{ fontWeight: '800', fontSize: '1.35rem', letterSpacing: '-0.02em' }} className="text-gradient">
+          <span
+            style={{ fontWeight: '800', fontSize: '1.35rem', letterSpacing: '-0.02em' }}
+            className="text-gradient"
+          >
             Techtonix
           </span>
           <span
@@ -76,7 +86,15 @@ export const Navbar = () => {
               fontWeight: 700,
             }}
           >
-            <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#34d399', display: 'inline-block' }}></span>
+            <span
+              style={{
+                width: '5px',
+                height: '5px',
+                borderRadius: '50%',
+                background: '#34d399',
+                display: 'inline-block',
+              }}
+            ></span>
             AI LIVE
           </span>
         </Link>
@@ -128,7 +146,11 @@ export const Navbar = () => {
         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
           <ThemeToggle />
 
-          <Link to="/create" className="btn btn-primary btn-sm" style={{ gap: '0.4rem', fontSize: '0.85rem' }}>
+          <Link
+            to="/create"
+            className="btn btn-primary btn-sm"
+            style={{ gap: '0.4rem', fontSize: '0.85rem' }}
+          >
             <PlusCircle size={16} /> Post Signal
           </Link>
 

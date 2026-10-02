@@ -4,7 +4,9 @@ const API_BASE = import.meta.env.VITE_API_URL || '';
 
 export async function getAuthHeader() {
   try {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     if (session?.access_token) {
       return { Authorization: `Bearer ${session.access_token}` };
     }
@@ -19,18 +21,18 @@ export async function getAuthHeader() {
  * Bypasses Vercel serverless 4.5MB body limit for large videos, audios, and documents.
  */
 export async function uploadToStorageDirect(file, bucket = 'uploads') {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   const userId = session?.user?.id || 'public';
   const timestamp = Date.now();
   const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const path = `${userId}/${timestamp}_${cleanName}`;
 
-  const { data, error } = await supabase.storage
-    .from(bucket)
-    .upload(path, file, {
-      contentType: file.type,
-      upsert: true,
-    });
+  const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
+    contentType: file.type,
+    upsert: true,
+  });
 
   if (error) {
     throw new Error(`Direct storage upload failed: ${error.message}`);
@@ -66,7 +68,10 @@ export async function uploadFile(file) {
         },
       };
     } catch (directErr) {
-      console.warn('Direct upload failed, attempting fallback to backend upload:', directErr.message);
+      console.warn(
+        'Direct upload failed, attempting fallback to backend upload:',
+        directErr.message
+      );
     }
   }
 
@@ -245,7 +250,11 @@ export async function analyzeDocument({ file, text, fileName, analysisType = 'de
 /**
  * Speech-to-Text Transcription
  */
-export async function transcribeAudio(audioBlob, mimeType = 'audio/webm', fileName = 'recording.webm') {
+export async function transcribeAudio(
+  audioBlob,
+  mimeType = 'audio/webm',
+  fileName = 'recording.webm'
+) {
   const authHeaders = await getAuthHeader();
 
   // If audio is large (> 4MB), upload to storage first

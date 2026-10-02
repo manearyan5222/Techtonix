@@ -96,7 +96,9 @@ export const DocumentAnalysis = () => {
       });
 
       if (res.success && res.analysis) {
-        setQaAnswer(res.analysis.summary || res.analysis.rawAnalysis || 'No specific answer found.');
+        setQaAnswer(
+          res.analysis.summary || res.analysis.rawAnalysis || 'No specific answer found.'
+        );
       } else {
         showToast(res.error || 'Failed to answer question', 'error');
       }
@@ -160,18 +162,38 @@ export const DocumentAnalysis = () => {
           Document <span className="text-gradient">Intelligence</span>
         </h1>
         <p className="body-lead" style={{ maxWidth: '650px', margin: '0 auto' }}>
-          Upload reports, research papers, legal agreements, or meeting notes for executive summaries, actionable insights, and semantic Q&A.
+          Upload reports, research papers, legal agreements, or meeting notes for executive
+          summaries, actionable insights, and semantic Q&A.
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 420px) 1fr', gap: '24px', alignItems: 'start' }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(320px, 420px) 1fr',
+          gap: '24px',
+          alignItems: 'start',
+        }}
+      >
         {/* Upload Column */}
         <div className="card" style={{ padding: '28px', backgroundColor: 'var(--bg-surface)' }}>
-          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h3
+            style={{
+              fontSize: '1.15rem',
+              fontWeight: 700,
+              marginBottom: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
             <Upload size={18} color="var(--accent-primary)" /> Upload Document
           </h3>
 
-          <form onSubmit={handleAnalyze} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form
+            onSubmit={handleAnalyze}
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+          >
             <label
               style={{
                 border: '2px dashed var(--border-strong, #cbd5e1)',
@@ -179,7 +201,9 @@ export const DocumentAnalysis = () => {
                 padding: '24px 16px',
                 textAlign: 'center',
                 cursor: 'pointer',
-                backgroundColor: file ? 'var(--accent-primary-subtle, rgba(0,82,255,0.05))' : 'var(--bg-subtle, #f8fafc)',
+                backgroundColor: file
+                  ? 'var(--accent-primary-subtle, rgba(0,82,255,0.05))'
+                  : 'var(--bg-subtle, #f8fafc)',
                 display: 'block',
               }}
             >
@@ -189,16 +213,30 @@ export const DocumentAnalysis = () => {
                 onChange={handleFileChange}
                 style={{ display: 'none' }}
               />
-              <FileText size={36} color="var(--accent-primary)" style={{ margin: '0 auto 8px auto' }} />
+              <FileText
+                size={36}
+                color="var(--accent-primary)"
+                style={{ margin: '0 auto 8px auto' }}
+              />
               <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
                 {file ? file.name : 'Click or drop PDF, DOCX, TXT, CSV'}
               </div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : 'Up to 50MB with direct cloud storage'}
+                {file
+                  ? `${(file.size / 1024 / 1024).toFixed(2)} MB`
+                  : 'Up to 50MB with direct cloud storage'}
               </div>
             </label>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                color: 'var(--text-muted)',
+                fontSize: '0.78rem',
+              }}
+            >
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
               <span>OR PASTE TEXT</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
@@ -263,8 +301,16 @@ export const DocumentAnalysis = () => {
               <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '6px' }}>
                 AI Analysis Workspace
               </h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: '380px', margin: '0 auto' }}>
-                Select a document on the left to generate executive summaries, key action points, risk analysis, and ask interactive questions.
+              <p
+                style={{
+                  color: 'var(--text-secondary)',
+                  fontSize: '0.9rem',
+                  maxWidth: '380px',
+                  margin: '0 auto',
+                }}
+              >
+                Select a document on the left to generate executive summaries, key action points,
+                risk analysis, and ask interactive questions.
               </p>
             </div>
           ) : (
@@ -286,10 +332,21 @@ export const DocumentAnalysis = () => {
                   <h2 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '4px' }}>
                     {analysisResult.document?.name || 'Document Analysis'}
                   </h2>
-                  <div style={{ display: 'flex', gap: '8px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    <span>Category: <strong>{analysisResult.analysis?.category || 'General'}</strong></span>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '8px',
+                      fontSize: '0.8rem',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    <span>
+                      Category: <strong>{analysisResult.analysis?.category || 'General'}</strong>
+                    </span>
                     <span>•</span>
-                    <span>Sentiment: <strong>{analysisResult.analysis?.sentiment || 'Neutral'}</strong></span>
+                    <span>
+                      Sentiment: <strong>{analysisResult.analysis?.sentiment || 'Neutral'}</strong>
+                    </span>
                   </div>
                 </div>
 
@@ -303,18 +360,34 @@ export const DocumentAnalysis = () => {
                     <span>{isReadingAudio ? 'Stop Voice' : 'Listen'}</span>
                   </button>
 
-                  <button onClick={handleExportMD} className="btn btn-secondary btn-sm" title="Download Markdown">
+                  <button
+                    onClick={handleExportMD}
+                    className="btn btn-secondary btn-sm"
+                    title="Download Markdown"
+                  >
                     <FileCode size={15} /> .MD
                   </button>
 
-                  <button onClick={handleExportPDF} className="btn btn-secondary btn-sm" title="Download PDF">
+                  <button
+                    onClick={handleExportPDF}
+                    className="btn btn-secondary btn-sm"
+                    title="Download PDF"
+                  >
                     <Download size={15} /> .PDF
                   </button>
                 </div>
               </div>
 
               {/* Navigation Tabs */}
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '8px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                  marginBottom: '20px',
+                  borderBottom: '1px solid var(--border-subtle)',
+                  paddingBottom: '8px',
+                }}
+              >
                 <button
                   onClick={() => setActiveTab('summary')}
                   className={`btn btn-sm ${activeTab === 'summary' ? 'btn-primary' : 'btn-ghost'}`}
@@ -352,13 +425,24 @@ export const DocumentAnalysis = () => {
               {activeTab === 'keypoints' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   <div>
-                    <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '10px', color: 'var(--accent-primary)' }}>
+                    <h4
+                      style={{
+                        fontSize: '1rem',
+                        fontWeight: 700,
+                        marginBottom: '10px',
+                        color: 'var(--accent-primary)',
+                      }}
+                    >
                       Key Takeaways
                     </h4>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       {(analysisResult.analysis?.keyPoints || []).map((point, i) => (
                         <div key={i} style={{ display: 'flex', gap: '8px', fontSize: '0.9rem' }}>
-                          <CheckCircle2 size={16} color="var(--accent-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
+                          <CheckCircle2
+                            size={16}
+                            color="var(--accent-primary)"
+                            style={{ flexShrink: 0, marginTop: '2px' }}
+                          />
                           <span>{point}</span>
                         </div>
                       ))}
@@ -367,13 +451,22 @@ export const DocumentAnalysis = () => {
 
                   {analysisResult.analysis?.actionItems?.length > 0 && (
                     <div>
-                      <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '10px', color: 'var(--emerald, #10b981)' }}>
+                      <h4
+                        style={{
+                          fontSize: '1rem',
+                          fontWeight: 700,
+                          marginBottom: '10px',
+                          color: 'var(--emerald, #10b981)',
+                        }}
+                      >
                         Action Items & Recommendations
                       </h4>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                         {(analysisResult.analysis.actionItems || []).map((item, i) => (
                           <div key={i} style={{ display: 'flex', gap: '8px', fontSize: '0.9rem' }}>
-                            <span style={{ fontWeight: 700, color: 'var(--emerald, #10b981)' }}>{i + 1}.</span>
+                            <span style={{ fontWeight: 700, color: 'var(--emerald, #10b981)' }}>
+                              {i + 1}.
+                            </span>
                             <span>{item}</span>
                           </div>
                         ))}
@@ -385,7 +478,14 @@ export const DocumentAnalysis = () => {
 
               {/* Tab 3: Deep Breakdown */}
               {activeTab === 'breakdown' && (
-                <div style={{ lineHeight: 1.7, fontSize: '0.925rem', whiteSpace: 'pre-wrap', color: 'var(--text-primary)' }}>
+                <div
+                  style={{
+                    lineHeight: 1.7,
+                    fontSize: '0.925rem',
+                    whiteSpace: 'pre-wrap',
+                    color: 'var(--text-primary)',
+                  }}
+                >
                   {analysisResult.analysis?.rawAnalysis}
                 </div>
               )}
@@ -394,7 +494,8 @@ export const DocumentAnalysis = () => {
               {activeTab === 'qa' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                    Ask specific questions about this document. Techtonix chunk ranking passes only the most relevant sections to Gemini.
+                    Ask specific questions about this document. Techtonix chunk ranking passes only
+                    the most relevant sections to Gemini.
                   </p>
 
                   <form onSubmit={handleAskQuestion} style={{ display: 'flex', gap: '8px' }}>
@@ -406,7 +507,11 @@ export const DocumentAnalysis = () => {
                       className="input-control"
                       style={{ flex: 1 }}
                     />
-                    <button type="submit" disabled={qaLoading || !question.trim()} className="btn btn-primary">
+                    <button
+                      type="submit"
+                      disabled={qaLoading || !question.trim()}
+                      className="btn btn-primary"
+                    >
                       {qaLoading ? 'Searching...' : <Send size={16} />}
                     </button>
                   </form>
@@ -422,7 +527,13 @@ export const DocumentAnalysis = () => {
                         lineHeight: 1.65,
                       }}
                     >
-                      <div style={{ fontWeight: 700, color: 'var(--accent-primary)', marginBottom: '6px' }}>
+                      <div
+                        style={{
+                          fontWeight: 700,
+                          color: 'var(--accent-primary)',
+                          marginBottom: '6px',
+                        }}
+                      >
                         Answer:
                       </div>
                       <p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{qaAnswer}</p>

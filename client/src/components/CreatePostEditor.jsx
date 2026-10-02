@@ -37,10 +37,24 @@ export const CreatePostEditor = ({
           </span>
         </div>
 
-        <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+        <h3
+          style={{
+            fontSize: '1.25rem',
+            fontWeight: 700,
+            color: 'var(--text-primary)',
+            marginBottom: '8px',
+          }}
+        >
           What's happening in your area?
         </h3>
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '20px' }}>
+        <p
+          style={{
+            fontSize: '0.875rem',
+            color: 'var(--text-secondary)',
+            lineHeight: 1.5,
+            marginBottom: '20px',
+          }}
+        >
           Write freely in plain language. Describe what you saw, lost, found, or want to announce.
         </p>
 
@@ -75,7 +89,19 @@ export const CreatePostEditor = ({
 
         {/* Suggested Quick Starters */}
         <div style={{ marginBottom: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              color: 'var(--text-muted)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+              marginBottom: '8px',
+            }}
+          >
             <Lightbulb size={13} color="var(--amber)" />
             <span>Try an example</span>
           </div>

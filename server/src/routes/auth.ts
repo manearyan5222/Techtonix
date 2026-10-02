@@ -26,11 +26,7 @@ router.get(
     let profileData = null;
 
     if (req.supabase) {
-      const { data } = await req.supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
+      const { data } = await req.supabase.from('profiles').select('*').eq('id', user.id).single();
       profileData = data;
     }
 
@@ -63,18 +59,16 @@ router.patch(
 
     // Update in profiles table via user-scoped supabase client
     if (req.supabase) {
-      await req.supabase
-        .from('profiles')
-        .upsert({
-          id: user.id,
-          name: resolvedName || user.user_metadata?.full_name,
-          full_name: resolvedName || user.user_metadata?.full_name,
-          email: user.email,
-          avatar_url: avatarUrl,
-          bio,
-          role: role || 'student',
-          updated_at: new Date().toISOString(),
-        });
+      await req.supabase.from('profiles').upsert({
+        id: user.id,
+        name: resolvedName || user.user_metadata?.full_name,
+        full_name: resolvedName || user.user_metadata?.full_name,
+        email: user.email,
+        avatar_url: avatarUrl,
+        bio,
+        role: role || 'student',
+        updated_at: new Date().toISOString(),
+      });
     }
 
     // Optionally update auth user metadata via admin client if available

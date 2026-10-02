@@ -5,7 +5,8 @@ export const INITIAL_POSTS = [
     id: 'post-1',
     title: 'Red Water Bottle Found Near Central Library',
     category: 'Lost & Found',
-    description: 'Found a red stainless steel Hydro Flask on the 2nd-floor study tables around 2:15 PM today. It has a mountain silhouette sticker on the front. Left with the front desk security.',
+    description:
+      'Found a red stainless steel Hydro Flask on the 2nd-floor study tables around 2:15 PM today. It has a mountain silhouette sticker on the front. Left with the front desk security.',
     location: 'Central Library, 2nd Floor Study Commons',
     coordinates: { x: 38, y: 42 },
     createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
@@ -14,7 +15,8 @@ export const INITIAL_POSTS = [
     author: {
       id: 'usr-101',
       name: 'Maya Lin',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      avatar:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
       badge: 'Community Contributor',
       reputation: 94,
       isCurrentUser: false,
@@ -29,14 +31,16 @@ export const INITIAL_POSTS = [
     tags: ['lost', 'waterbottle', 'library', 'hydroflask'],
     expiryHours: 24,
     featured: true,
-    aiSummary: 'Red stainless steel Hydro Flask left on 2nd-floor study tables, deposited at security desk.',
+    aiSummary:
+      'Red stainless steel Hydro Flask left on 2nd-floor study tables, deposited at security desk.',
     resolvedAt: null,
   },
   {
     id: 'post-2',
     title: 'Emergency Road Blockage on 5th Avenue Northbound',
     category: 'Issues',
-    description: 'A fallen tree branch is currently obstructing the two right lanes on 5th Ave between Elm St and Maple Ave. City transit buses are being rerouted. Use 7th Ave as an alternate route.',
+    description:
+      'A fallen tree branch is currently obstructing the two right lanes on 5th Ave between Elm St and Maple Ave. City transit buses are being rerouted. Use 7th Ave as an alternate route.',
     location: '5th Ave & Elm St Intersection',
     coordinates: { x: 62, y: 28 },
     createdAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
@@ -45,7 +49,8 @@ export const INITIAL_POSTS = [
     author: {
       id: 'usr-102',
       name: 'Marcus Vance',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      avatar:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
       badge: 'Neighborhood Watch',
       reputation: 98,
       isCurrentUser: false,
@@ -67,7 +72,8 @@ export const INITIAL_POSTS = [
     id: 'post-3',
     title: 'AI Research Assistant Internship at Metro Innovation Lab',
     category: 'Opportunities',
-    description: 'Metro Innovation Lab is opening 3 paid Summer/Fall research positions for students interested in multimodal agents, civic data analysis, and open-source tooling. Remote/hybrid flexibility with $32/hr stipend.',
+    description:
+      'Metro Innovation Lab is opening 3 paid Summer/Fall research positions for students interested in multimodal agents, civic data analysis, and open-source tooling. Remote/hybrid flexibility with $32/hr stipend.',
     location: 'Metro Innovation Hub, Tech District',
     coordinates: { x: 74, y: 65 },
     createdAt: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
@@ -76,7 +82,8 @@ export const INITIAL_POSTS = [
     author: {
       id: 'usr-103',
       name: 'Dr. Sarah Chen',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+      avatar:
+        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
       badge: 'Verified Lab Lead',
       reputation: 99,
       isCurrentUser: false,
@@ -98,7 +105,8 @@ export const INITIAL_POSTS = [
     id: 'post-4',
     title: 'Weekend Community Clean-up & Tree Planting at Riverside Park',
     category: 'Events',
-    description: 'Join the neighborhood green initiative this Saturday at 9:00 AM. We will be planting 40 native trees and cleaning the riverbank. Gloves, tools, and refreshments will be provided for all volunteers.',
+    description:
+      'Join the neighborhood green initiative this Saturday at 9:00 AM. We will be planting 40 native trees and cleaning the riverbank. Gloves, tools, and refreshments will be provided for all volunteers.',
     location: 'Riverside Park, North Pavilion',
     coordinates: { x: 22, y: 70 },
     createdAt: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
@@ -107,7 +115,8 @@ export const INITIAL_POSTS = [
     author: {
       id: 'usr-104',
       name: 'Elena Rostova',
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
+      avatar:
+        'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
       badge: 'Community Organizer',
       reputation: 96,
       isCurrentUser: false,
@@ -122,14 +131,16 @@ export const INITIAL_POSTS = [
     tags: ['cleanup', 'trees', 'environment', 'volunteers', 'riverside'],
     expiryHours: 48,
     featured: false,
-    aiSummary: 'Volunteer tree planting and park cleanup event this Saturday 9 AM with supplies provided.',
+    aiSummary:
+      'Volunteer tree planting and park cleanup event this Saturday 9 AM with supplies provided.',
     resolvedAt: null,
   },
   {
     id: 'post-5',
     title: 'Lost Student ID Card (Aryan M. - Dept of CS)',
     category: 'Lost & Found',
-    description: 'Misplaced my university access card around the cafeteria or engineering building concourse between 11 AM and 1 PM. Black lanyard attached with a small silver flash drive.',
+    description:
+      'Misplaced my university access card around the cafeteria or engineering building concourse between 11 AM and 1 PM. Black lanyard attached with a small silver flash drive.',
     location: 'Engineering Quad / Central Cafeteria',
     coordinates: { x: 45, y: 30 },
     createdAt: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
@@ -138,7 +149,8 @@ export const INITIAL_POSTS = [
     author: {
       id: 'usr-current',
       name: 'Aryan Mane',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+      avatar:
+        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
       badge: 'You',
       reputation: 88,
       isCurrentUser: true,
@@ -160,7 +172,8 @@ export const INITIAL_POSTS = [
     id: 'post-6',
     title: 'Scheduled Water Pipe Maintenance in Sector 4 & 5',
     category: 'Announcements',
-    description: 'Municipal utility services announced brief water supply pressure reductions tomorrow between 10:00 AM and 2:00 PM for valve upgrades. Residents are advised to store reserve water if needed.',
+    description:
+      'Municipal utility services announced brief water supply pressure reductions tomorrow between 10:00 AM and 2:00 PM for valve upgrades. Residents are advised to store reserve water if needed.',
     location: 'Sectors 4 & 5 Residential Zone',
     coordinates: { x: 80, y: 35 },
     createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
@@ -169,7 +182,8 @@ export const INITIAL_POSTS = [
     author: {
       id: 'usr-105',
       name: 'City Public Works',
-      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80',
+      avatar:
+        'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80',
       badge: 'Official Source',
       reputation: 100,
       isCurrentUser: false,
