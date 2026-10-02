@@ -1,0 +1,17 @@
+{
+  "short_name": "Techtonix",
+  "name": "Techtonix — Community Intelligence & Civic Signals",
+  "description": "Real-time verified community signals, multimodal Gemini AI, document analysis, and speech intelligence.",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0d1117",
+  "theme_color": "#0052ff",
+  "display": "standalone",
+  "orientation": "portrait"
+}

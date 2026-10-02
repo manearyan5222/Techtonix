@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0052ff" />
     <meta name="description" content="Techtonix — Community-driven platform to discover, create with AI assistance, validate, and search verified local signals." />
     <title>Techtonix — Community Intelligence & Civic Signals</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,5 +15,14 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch((err) => {
+            console.warn('PWA service worker registration notice:', err);
+          });
+        });
+      }
+    </script>
   </body>
 </html>
