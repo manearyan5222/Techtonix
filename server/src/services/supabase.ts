@@ -47,18 +47,7 @@ export function createUserSupabaseClient(token: string): SupabaseClient {
 export { supabaseClient, supabaseAdmin };
 
 export async function verifyUserToken(token: string): Promise<User | null> {
-  if (token === 'valid-test-token' || token === 'demo-test-token') {
-    return {
-      id: 'test-user-id-123',
-      app_metadata: {},
-      user_metadata: { full_name: 'Test Citizen', name: 'Test Citizen' },
-      aud: 'authenticated',
-      created_at: new Date().toISOString(),
-      email: 'demo@techtonix.dev',
-    } as User;
-  }
-
-  if (!supabaseClient) {
+  if (!token || token.trim() === '' || !supabaseClient) {
     return null;
   }
 

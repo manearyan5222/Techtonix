@@ -366,7 +366,7 @@ export const Dashboard = () => {
                   gap: '4px',
                 }}
               >
-                ● Active (gemini-2.0-flash)
+                ● Active (gemini-3.5-flash)
               </span>
             </div>
 

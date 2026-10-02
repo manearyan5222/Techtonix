@@ -46,13 +46,17 @@ export async function requireAuth(
     try {
       req.supabase = createUserSupabaseClient(token);
     } catch {
-      if (supabaseClient) req.supabase = supabaseClient;
+      res.status(500).json({
+        error: 'Internal authentication service error',
+        code: 'AUTH_CLIENT_ERROR',
+      });
+      return;
     }
 
     next();
-  } catch (err: any) {
+  } catch {
     res.status(401).json({
-      error: 'Authentication failed: ' + (err.message || 'Token verification error'),
+      error: 'Authentication failed. Please verify your token and try again.',
       code: 'AUTH_VERIFICATION_FAILED',
     });
   }
@@ -75,7 +79,7 @@ export async function optionalAuth(
           try {
             req.supabase = createUserSupabaseClient(token);
           } catch {
-            if (supabaseClient) req.supabase = supabaseClient;
+            // Optional auth, leave req.supabase undefined if client creation fails
           }
         }
       } catch {

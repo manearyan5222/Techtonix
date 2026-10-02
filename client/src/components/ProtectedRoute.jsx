@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { Lock, LogIn, Sparkles } from 'lucide-react';
 
 export const ProtectedRoute = ({ children }) => {
-  const { user, loginAsDemo } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
 
   if (!user) {
@@ -72,16 +72,6 @@ export const ProtectedRoute = ({ children }) => {
               <LogIn size={18} />
               <span>Sign In to Continue</span>
             </Link>
-
-            <button
-              onClick={loginAsDemo}
-              className="btn btn-secondary"
-              style={{ width: '100%' }}
-              id="protected-demo-login-btn"
-            >
-              <Sparkles size={16} color="var(--accent-primary)" />
-              <span>Continue as Demo Citizen (1-Click)</span>
-            </button>
           </div>
         </div>
       </div>

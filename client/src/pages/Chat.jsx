@@ -55,14 +55,14 @@ export const Chat = () => {
     {
       role: 'model',
       content:
-        'Hello! I am **Techtonix AI**, your civic intelligence assistant powered by Google Gemini 2.0. How can I help you today?',
+        'Hello! I am **Techtonix AI**, your civic intelligence assistant powered by Google Gemini 3.5. How can I help you today?',
     },
   ]);
   const [input, setInput] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
-  const [selectedModel, setSelectedModel] = useState('gemini-2.0-flash');
+  const [selectedModel, setSelectedModel] = useState('gemini-3.5-flash');
   const [voiceMode, setVoiceMode] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speakingMessageIndex, setSpeakingMessageIndex] = useState(null);
@@ -578,9 +578,7 @@ export const Chat = () => {
               className="input-control"
               style={{ fontSize: '0.8rem', padding: '4px 8px', width: 'auto' }}
             >
-              <option value="gemini-2.0-flash">⚡ Gemini 2.0 Flash (Fast)</option>
-              <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
-              <option value="gemini-1.5-pro">Gemini 1.5 Pro (Deep)</option>
+              <option value="gemini-3.5-flash">⚡ Gemini 3.5 Flash</option>
             </select>
 
             {/* Language Selector */}

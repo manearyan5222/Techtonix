@@ -31,13 +31,7 @@ const envSchema = z.object({
   // Gemini AI
   GEMINI_API_KEY: z.string().optional().default(''),
   GOOGLE_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
-
-  // Google Cloud Speech
-  GOOGLE_APPLICATION_CREDENTIALS: z.string().optional().default(''),
-  GOOGLE_CLOUD_PROJECT_ID: z.string().optional().default(''),
-  GCP_PROJECT_ID: z.string().optional().default(''),
-  GOOGLE_CREDENTIALS_JSON: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -73,20 +67,11 @@ export const config = {
 
   gemini: {
     apiKey: geminiApiKey,
-    model: rawEnv.GEMINI_MODEL || 'gemini-2.0-flash',
-  },
-
-  gcp: {
-    projectId: rawEnv.GOOGLE_CLOUD_PROJECT_ID || rawEnv.GCP_PROJECT_ID || '',
-    credentialsPath: rawEnv.GOOGLE_APPLICATION_CREDENTIALS || '',
-    credentialsJson: rawEnv.GOOGLE_CREDENTIALS_JSON || '',
+    model: rawEnv.GEMINI_MODEL || 'gemini-3.5-flash',
   },
 };
 
 export const isConfigValid = {
   supabase: Boolean(config.supabase.url && config.supabase.anonKey),
   gemini: Boolean(config.gemini.apiKey),
-  gcpSpeech: Boolean(
-    config.gcp.credentialsPath || config.gcp.credentialsJson || config.gcp.projectId
-  ),
 };

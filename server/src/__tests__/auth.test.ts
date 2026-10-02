@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../app.js';
+import * as supabaseService from '../services/supabase.js';
 
 describe('Authentication & Protected Routes Middleware', () => {
   const app = createApp();
@@ -27,13 +28,22 @@ describe('Authentication & Protected Routes Middleware', () => {
     expect(res.body.code).toBe('UNAUTHORIZED_INVALID_TOKEN');
   });
 
-  it('should allow authenticated request with valid mock test token', async () => {
+  it('should allow authenticated request when token is verified by Supabase', async () => {
+    vi.spyOn(supabaseService, 'verifyUserToken').mockResolvedValueOnce({
+      id: 'test-user-id-123',
+      app_metadata: {},
+      user_metadata: { full_name: 'Test Citizen', name: 'Test Citizen' },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+      email: 'citizen@techtonix.dev',
+    } as any);
+
     const res = await request(app)
       .get('/api/auth/me')
-      .set('Authorization', 'Bearer valid-test-token');
+      .set('Authorization', 'Bearer valid-jwt-token-from-supabase');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.user).toBeDefined();
-    expect(res.body.user.email).toBe('demo@techtonix.dev');
+    expect(res.body.user.email).toBe('citizen@techtonix.dev');
   });
 });

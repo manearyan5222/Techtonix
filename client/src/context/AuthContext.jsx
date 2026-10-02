@@ -9,7 +9,6 @@ const AuthContext = createContext({
   login: async () => {},
   signup: async () => {},
   loginWithGoogle: async () => {},
-  loginAsDemo: () => {},
   logout: async () => {},
 });
 
@@ -99,31 +98,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const loginAsDemo = () => {
-    const demoUser = {
-      id: 'demo-citizen-id-001',
-      email: 'demo@techtonix.dev',
-      user_metadata: {
-        full_name: 'Alex Rivers (Demo Citizen)',
-        name: 'Alex Rivers',
-        role: 'resident',
-        trust_score: 95,
-      },
-      app_metadata: { provider: 'demo' },
-      aud: 'authenticated',
-      created_at: new Date().toISOString(),
-    };
-    const demoSession = {
-      access_token: 'demo-test-token',
-      token_type: 'bearer',
-      user: demoUser,
-      expires_at: Math.floor(Date.now() / 1000) + 3600 * 24,
-    };
-    setUser(demoUser);
-    setSession(demoSession);
-    return { success: true, user: demoUser };
-  };
-
   const logout = async () => {
     try {
       await supabase.auth.signOut();
@@ -144,7 +118,6 @@ export const AuthProvider = ({ children }) => {
         login,
         signup,
         loginWithGoogle,
-        loginAsDemo,
         logout,
       }}
     >

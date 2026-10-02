@@ -31,10 +31,29 @@ router.post(
       fileSize = req.file.size;
     }
     // Case 2: Supabase Storage path
-    else if (req.body.storagePath && req.supabase) {
-      const { data, error } = await req.supabase.storage
-        .from('uploads')
-        .download(req.body.storagePath);
+    else if (req.body.storagePath) {
+      const storagePath = String(req.body.storagePath);
+      const userId = req.user?.id;
+
+      // Storage security: User can only access files under their own <user_id>/ folder
+      if (!userId || !storagePath.startsWith(`${userId}/`)) {
+        res.status(403).json({
+          error:
+            'Access denied: You can only access audio files within your own user storage folder.',
+          code: 'UNAUTHORIZED_STORAGE_PATH',
+        });
+        return;
+      }
+
+      if (!req.supabase) {
+        res.status(503).json({
+          error: 'Supabase storage client is unavailable.',
+          code: 'STORAGE_UNAVAILABLE',
+        });
+        return;
+      }
+
+      const { data, error } = await req.supabase.storage.from('uploads').download(storagePath);
 
       if (error || !data) {
         res.status(400).json({
@@ -46,7 +65,7 @@ router.post(
 
       const arrayBuffer = await data.arrayBuffer();
       buffer = Buffer.from(arrayBuffer);
-      fileName = req.body.fileName || req.body.storagePath.split('/').pop() || 'recording.webm';
+      fileName = req.body.fileName || storagePath.split('/').pop() || 'recording.webm';
       fileSize = buffer.length;
       mimeType = req.body.mimeType || 'audio/webm';
     } else {
@@ -93,23 +112,13 @@ router.post(
 router.get('/status', (_req, res: Response) => {
   res.json({
     success: true,
-    googleCloudSpeech: {
-      available: isConfigValid.gcpSpeech,
-      description: isConfigValid.gcpSpeech
-        ? 'Google Cloud Speech-to-Text is configured and active.'
-        : 'Google Cloud credentials not found in env. Falling back automatically to Gemini Audio Intelligence.',
-    },
-    geminiAudioFallback: {
+    geminiAudio: {
       available: isConfigValid.gemini,
       description: isConfigValid.gemini
-        ? 'Gemini Multimodal Audio transcription is ready.'
-        : 'GEMINI_API_KEY required for Gemini audio fallback.',
+        ? 'Gemini Multimodal Audio transcription is ready and active.'
+        : 'GEMINI_API_KEY required for Gemini audio transcription.',
     },
-    activeEngine: isConfigValid.gcpSpeech
-      ? 'Google Cloud Speech'
-      : isConfigValid.gemini
-        ? 'Gemini Audio Fallback'
-        : 'None',
+    activeEngine: isConfigValid.gemini ? 'Gemini Audio Intelligence' : 'None',
   });
 });
 

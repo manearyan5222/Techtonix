@@ -19,7 +19,8 @@ describe('Login Component', () => {
     );
 
     expect(screen.getByText(/Continue with Google/i)).toBeDefined();
-    expect(screen.getByText(/1-Click Instant Demo Login/i)).toBeDefined();
     expect(screen.getByPlaceholderText(/citizen@techtonix.dev/i)).toBeDefined();
+    expect(screen.getByPlaceholderText(/••••••••••••/i)).toBeDefined();
+    expect(screen.getByRole('button', { name: /Sign In/i })).toBeDefined();
   });
 });

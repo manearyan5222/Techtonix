@@ -14,16 +14,19 @@ import mammoth from 'mammoth';
 
 async function parsePdf(buffer: Buffer): Promise<string> {
   try {
-    const pdfModule: any = await import('pdf-parse');
-    const parseFn = pdfModule.default || pdfModule;
-    if (typeof parseFn === 'function') {
-      const data = await parseFn(buffer);
-      return data.text || '';
+    const { extractText } = await import('unpdf');
+    const result: any = await extractText(new Uint8Array(buffer));
+    if (Array.isArray(result.text)) {
+      return result.text.join('\n').trim();
     }
+    if (typeof result.text === 'string') {
+      return (result.text as string).trim();
+    }
+    return '';
   } catch (err) {
     console.warn('[PDF Parse Warning]:', err);
+    return buffer.toString('utf-8');
   }
-  return buffer.toString('utf-8');
 }
 
 const router = Router();
@@ -162,10 +165,28 @@ router.post(
       }
     }
     // Case 2: Supabase Storage path provided
-    else if (req.body.storagePath && req.supabase) {
-      const { data, error } = await req.supabase.storage
-        .from('uploads')
-        .download(req.body.storagePath);
+    else if (req.body.storagePath) {
+      const storagePath = String(req.body.storagePath);
+      const userId = req.user?.id;
+
+      // Storage security: User can only access files under their own <user_id>/ folder
+      if (!userId || !storagePath.startsWith(`${userId}/`)) {
+        res.status(403).json({
+          error: 'Access denied: You can only access files within your own user storage folder.',
+          code: 'UNAUTHORIZED_STORAGE_PATH',
+        });
+        return;
+      }
+
+      if (!req.supabase) {
+        res.status(503).json({
+          error: 'Supabase storage client is unavailable.',
+          code: 'STORAGE_UNAVAILABLE',
+        });
+        return;
+      }
+
+      const { data, error } = await req.supabase.storage.from('uploads').download(storagePath);
 
       if (error || !data) {
         res.status(400).json({
@@ -248,7 +269,7 @@ router.post(
  */
 router.post(
   '/analyze-post',
-  optionalAuth,
+  requireAuth,
   validateBody(analyzePostSchema),
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const { text = '', mediaBase64 = null, mimeType = 'image/jpeg' } = req.body;
@@ -310,7 +331,7 @@ Return ONLY valid JSON with this schema:
       contents.push(prompt);
 
       const response = await ai.models.generateContent({
-        model: config.gemini.model || 'gemini-2.0-flash',
+        model: config.gemini.model || 'gemini-3.5-flash',
         contents,
         config: {
           responseMimeType: 'application/json',
@@ -365,20 +386,10 @@ router.get('/models', (_req, res: Response) => {
     currentModel: config.gemini.model,
     availableModels: [
       {
-        id: 'gemini-2.0-flash',
-        name: 'Gemini 2.0 Flash',
-        description: 'Next-gen, ultra-fast multimodal model with high reasoning capability.',
+        id: 'gemini-3.5-flash',
+        name: 'Gemini 3.5 Flash',
+        description: 'Next-gen, ultra-fast multimodal model with advanced reasoning capabilities.',
         recommended: true,
-      },
-      {
-        id: 'gemini-1.5-flash',
-        name: 'Gemini 1.5 Flash',
-        description: 'Fast, lightweight multimodal model with 1M token context window.',
-      },
-      {
-        id: 'gemini-1.5-pro',
-        name: 'Gemini 1.5 Pro',
-        description: 'Complex reasoning, math, and multi-turn conversational intelligence.',
       },
     ],
   });

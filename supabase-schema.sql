@@ -257,3 +257,39 @@ CREATE POLICY "Auth reports insert" ON public.reports FOR INSERT WITH CHECK (aut
 
 DROP POLICY IF EXISTS "Auth reports read own" ON public.reports;
 CREATE POLICY "Auth reports read own" ON public.reports FOR SELECT USING (auth.uid() = user_id);
+
+-- ==============================================================================
+-- 10. STORAGE BUCKET CONFIGURATION & ROW LEVEL SECURITY (RLS)
+-- ==============================================================================
+-- Ensure 'uploads' bucket exists and is PRIVATE
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('uploads', 'uploads', false, 52428800, NULL)
+ON CONFLICT (id) DO UPDATE SET public = false;
+
+-- Enable RLS on storage.objects
+ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Authenticated users can view/read only their own folder (<user_id>/*)
+DROP POLICY IF EXISTS "Users can read own uploaded files" ON storage.objects;
+CREATE POLICY "Users can read own uploaded files" ON storage.objects
+  FOR SELECT TO authenticated
+  USING (bucket_id = 'uploads' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Policy: Authenticated users can upload only to their own folder (<user_id>/*)
+DROP POLICY IF EXISTS "Users can upload own files" ON storage.objects;
+CREATE POLICY "Users can upload own files" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'uploads' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Policy: Authenticated users can update only files in their own folder (<user_id>/*)
+DROP POLICY IF EXISTS "Users can update own uploaded files" ON storage.objects;
+CREATE POLICY "Users can update own uploaded files" ON storage.objects
+  FOR UPDATE TO authenticated
+  USING (bucket_id = 'uploads' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Policy: Authenticated users can delete only files in their own folder (<user_id>/*)
+DROP POLICY IF EXISTS "Users can delete own uploaded files" ON storage.objects;
+CREATE POLICY "Users can delete own uploaded files" ON storage.objects
+  FOR DELETE TO authenticated
+  USING (bucket_id = 'uploads' AND (storage.foldername(name))[1] = auth.uid()::text);
+

@@ -6,7 +6,7 @@ import { useToast } from '../components/Toast.jsx';
 
 export const Signup = () => {
   const navigate = useNavigate();
-  const { signup, loginAsDemo, loading, error } = useAuth();
+  const { signup, loading, error } = useAuth();
   const { showToast } = useToast();
 
   const [name, setName] = useState('');
@@ -20,12 +20,6 @@ export const Signup = () => {
       showToast('Account created successfully! Welcome to Techtonix.', 'success');
       navigate('/');
     }
-  };
-
-  const handleDemoLogin = () => {
-    loginAsDemo();
-    showToast('Signed in as Demo Community Member', 'success');
-    navigate('/');
   };
 
   return (
@@ -279,32 +273,6 @@ export const Signup = () => {
               <ArrowRight size={16} />
             </button>
           </form>
-
-          {/* Quick Demo Access */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              margin: '4px 0 14px',
-              color: 'var(--text-muted)',
-              fontSize: '0.78rem',
-            }}
-          >
-            <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
-            <span>OR INSTANT ACCESS</span>
-            <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
-          </div>
-
-          <button
-            type="button"
-            onClick={handleDemoLogin}
-            className="btn btn-secondary"
-            style={{ width: '100%', marginBottom: '12px' }}
-          >
-            <Sparkles size={16} color="var(--accent-primary)" />
-            <span>Try as Demo Citizen</span>
-          </button>
 
           <div
             style={{

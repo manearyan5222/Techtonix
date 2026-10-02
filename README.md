@@ -167,7 +167,7 @@ npm run dev
 | `VITE_SUPABASE_ANON_KEY`         | Client          | **Required** | Vite client Supabase Anon Key                                           |
 | `VITE_API_URL`                   | Client          | Optional     | Backend API base URL (empty string for Vite proxy)                      |
 | `GEMINI_API_KEY`                 | Server          | **Required** | Google Gemini API Key from Google AI Studio                             |
-| `GEMINI_MODEL`                   | Server          | Optional     | Default Gemini model (default: `gemini-2.0-flash`)                      |
+| `GEMINI_MODEL`                   | Server          | Optional     | Default Gemini model (default: `gemini-3.5-flash`)                      |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Server          | Optional     | Path to Google Cloud Service Account JSON for STT                       |
 | `GOOGLE_CLOUD_PROJECT_ID`        | Server          | Optional     | Google Cloud Project ID                                                 |
 

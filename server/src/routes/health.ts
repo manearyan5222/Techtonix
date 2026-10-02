@@ -31,13 +31,9 @@ router.get('/', async (_req: Request, res: Response) => {
       model: config.gemini.model,
     },
     speechToText: {
-      googleCloudConfigured: isConfigValid.gcpSpeech,
-      geminiFallbackReady: isConfigValid.gemini,
-      activeProvider: isConfigValid.gcpSpeech
-        ? 'Google Cloud Speech-to-Text'
-        : isConfigValid.gemini
-          ? 'Gemini Audio Intelligence (Fallback Ready)'
-          : 'None',
+      provider: 'Gemini Audio Intelligence',
+      configured: isConfigValid.gemini,
+      activeProvider: isConfigValid.gemini ? 'Gemini Audio Intelligence' : 'None',
     },
   };
 

@@ -32,7 +32,7 @@ export interface ChatOptions {
  */
 function prepareChatContext(options: ChatOptions) {
   const client = getGeminiClient();
-  const modelName = options.model || config.gemini.model || 'gemini-2.0-flash';
+  const modelName = options.model || config.gemini.model || 'gemini-3.5-flash';
 
   let systemInstruction =
     options.systemInstruction ||
@@ -74,9 +74,22 @@ export async function generateChatResponse(options: ChatOptions): Promise<string
     const response = await result.response;
     return response.text();
   } catch (err: any) {
-    if (err.status === 429 || err.message?.includes('RESOURCE_EXHAUSTED')) {
+    if (
+      err.status === 429 ||
+      err.message?.includes('RESOURCE_EXHAUSTED') ||
+      err.message?.includes('quota')
+    ) {
       throw new Error(
-        'Gemini AI quota exceeded or rate limit reached. Please wait a moment before trying again.'
+        'Gemini AI quota exceeded or rate limit reached (HTTP 429). Please wait a moment before trying again.'
+      );
+    }
+    if (
+      err.status === 404 ||
+      err.message?.includes('not found') ||
+      err.message?.includes('is not supported')
+    ) {
+      throw new Error(
+        `Gemini model "${options.model || config.gemini.model}" is unavailable or not supported. Please verify GEMINI_MODEL in your environment.`
       );
     }
     throw err;
@@ -101,8 +114,20 @@ export async function* streamChatResponse(
       }
     }
   } catch (err: any) {
-    if (err.status === 429 || err.message?.includes('RESOURCE_EXHAUSTED')) {
-      yield '\n\n⚠️ *[Rate limit or quota reached on Gemini API. Please retry shortly.]*';
+    if (
+      err.status === 429 ||
+      err.message?.includes('RESOURCE_EXHAUSTED') ||
+      err.message?.includes('quota')
+    ) {
+      yield '\n\n⚠️ *[Gemini rate limit or quota exceeded (HTTP 429). Please retry shortly.]*';
+      return;
+    }
+    if (
+      err.status === 404 ||
+      err.message?.includes('not found') ||
+      err.message?.includes('is not supported')
+    ) {
+      yield `\n\n⚠️ *[Gemini model "${options.model || config.gemini.model}" is unavailable or not supported.]*`;
       return;
     }
     throw err;
@@ -179,7 +204,7 @@ export async function analyzeDocumentWithGemini(
   question?: string
 ): Promise<DocumentAnalysisResult> {
   const client = getGeminiClient();
-  const modelName = config.gemini.model || 'gemini-2.0-flash';
+  const modelName = config.gemini.model || 'gemini-3.5-flash';
   const model = client.getGenerativeModel({ model: modelName });
 
   let textToAnalyze = content;
@@ -271,7 +296,7 @@ export async function transcribeAudioWithGemini(
   mimeType: string
 ): Promise<string> {
   const client = getGeminiClient();
-  const modelName = config.gemini.model || 'gemini-2.0-flash';
+  const modelName = config.gemini.model || 'gemini-3.5-flash';
   const model = client.getGenerativeModel({ model: modelName });
 
   const base64Audio = audioBuffer.toString('base64');
@@ -288,4 +313,28 @@ export async function transcribeAudioWithGemini(
   ]);
 
   return result.response.text().trim();
+}
+
+/**
+ * Startup health check to verify Gemini model availability and configuration
+ */
+export async function verifyGeminiModelStartup(): Promise<{ available: boolean; message: string }> {
+  if (!config.gemini.apiKey) {
+    const msg = 'Gemini API key is not set. AI features awaiting GEMINI_API_KEY.';
+    console.log(`🤖 Gemini AI: [Awaiting Key] (${msg})`);
+    return { available: false, message: msg };
+  }
+
+  try {
+    const client = getGeminiClient();
+    const model = client.getGenerativeModel({ model: config.gemini.model });
+    const probe = await model.countTokens('Techtonix model probe');
+    const msg = `Model "${config.gemini.model}" is verified and active (probe tokens: ${probe.totalTokens}).`;
+    console.log(`🤖 Gemini AI: ${msg}`);
+    return { available: true, message: msg };
+  } catch (err: any) {
+    const msg = `Configured Gemini model "${config.gemini.model}" is unavailable or unsupported with provided API key: ${err.message}`;
+    console.error(`❌ Gemini AI Error: ${msg}`);
+    return { available: false, message: msg };
+  }
 }

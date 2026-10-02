@@ -3,8 +3,8 @@ import multer from 'multer';
 // Use memory storage for seamless cloud/serverless execution
 const storage = multer.memoryStorage();
 
-// 4.5MB limit to align with Vercel serverless request body ceiling
-const MAX_FILE_SIZE = 4.5 * 1024 * 1024;
+// Strict 4MB limit to align with serverless request body constraints and route large files to direct storage
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
 const ALLOWED_DOC_MIMES = [
   'application/pdf',

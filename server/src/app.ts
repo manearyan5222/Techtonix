@@ -137,7 +137,7 @@ export function createApp(): Express {
     if (err instanceof multer.MulterError) {
       if (err.code === 'LIMIT_FILE_SIZE') {
         res.status(413).json({
-          error: 'File size exceeds maximum allowed limit (4.5MB).',
+          error: 'File size exceeds maximum allowed limit (4MB).',
           code: 'FILE_TOO_LARGE',
         });
         return;
@@ -145,6 +145,19 @@ export function createApp(): Express {
       res.status(400).json({
         error: `Upload error: ${err.message}`,
         code: 'UPLOAD_ERROR',
+      });
+      return;
+    }
+
+    if (
+      err.message &&
+      (err.message.includes('Unsupported file') ||
+        err.message.includes('Invalid audio format') ||
+        err.message.includes('Allowed formats'))
+    ) {
+      res.status(400).json({
+        error: err.message,
+        code: 'INVALID_FILE_TYPE',
       });
       return;
     }

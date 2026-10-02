@@ -5,7 +5,7 @@ import { useToast } from '../components/Toast';
 import { Sparkles, LogIn, ArrowRight } from 'lucide-react';
 
 export const Login = () => {
-  const { login, signup, loginWithGoogle, loginAsDemo } = useAuth();
+  const { login, signup, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
@@ -52,12 +52,6 @@ export const Login = () => {
     setLoading(false);
   };
 
-  const handleDemoAccess = () => {
-    loginAsDemo();
-    showToast('Signed in as Demo Community Member', 'success');
-    navigate(redirectPath);
-  };
-
   return (
     <div style={{ maxWidth: '440px', margin: '2.5rem auto', padding: '32px' }} className="card">
       <div style={{ textAlign: 'center', marginBottom: '24px' }}>
@@ -95,7 +89,7 @@ export const Login = () => {
         className="btn btn-secondary"
         style={{
           width: '100%',
-          marginBottom: '14px',
+          marginBottom: '16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -121,24 +115,6 @@ export const Login = () => {
           />
         </svg>
         <span>Continue with Google</span>
-      </button>
-
-      {/* 1-Click Demo Button */}
-      <button
-        type="button"
-        onClick={handleDemoAccess}
-        className="btn btn-secondary"
-        style={{
-          width: '100%',
-          marginBottom: '16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px',
-        }}
-      >
-        <Sparkles size={16} color="var(--accent-primary)" />
-        <span>1-Click Instant Demo Login</span>
       </button>
 
       <div
