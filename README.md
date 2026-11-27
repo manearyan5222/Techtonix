@@ -285,4 +285,10 @@ npm run build
 
 ## 📄 License
 
-MIT License • Built for Hackathon 2026.
+MIT License • Built for Hackathon 2026.---
+
+## Off Campus Verification
+
+**Off Campus Code:** MZUNG4
+
+**Repository Owner:** Aryan Mane
